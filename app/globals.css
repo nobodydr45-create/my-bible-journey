@@ -23,3 +23,18 @@
 .character-references{display:flex;gap:8px;flex-wrap:wrap}
 .character-references a{padding:9px 11px;border:1px solid #ded6f4;border-radius:11px;background:#fff;color:var(--purple-dark);font-size:11px;font-weight:800;text-decoration:none}
 @media(max-width:520px){.character-detail{padding:15px}.character-detail h3{font-size:22px}}
+
+
+/* Personal study insights */
+.study-insights{overflow:hidden}
+.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.insight-card{display:flex;flex-direction:column;gap:7px;padding:16px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;background:var(--surface-soft,rgba(255,255,255,.035));min-width:0}
+.insight-card span{font-size:1.25rem}
+.insight-card strong{font-family:var(--font-heading,inherit);font-size:1.35rem;overflow-wrap:anywhere}
+.insight-card small,.insight-latest small{color:var(--muted,#9ca3af);line-height:1.45}
+.insight-message{padding:16px;border-radius:16px;background:rgba(174,255,0,.08);border:1px solid rgba(174,255,0,.2);margin:12px 0}
+.insight-message p{margin:7px 0 0;color:var(--text,#fff);line-height:1.6}
+.insight-latest{display:flex;flex-direction:column;gap:6px;padding:14px 2px}
+.insight-latest strong{font-size:1.05rem}
+.insight-latest span{font-size:.85rem;color:var(--muted,#9ca3af)}
+@media(min-width:640px){.insights-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
