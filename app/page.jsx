@@ -153,6 +153,37 @@ export default function Home() {
   const [plannerTasks, setPlannerTasks] = useState([]);
   const [plannerTaskText, setPlannerTaskText] = useState("");
   const [plannerTaskDate, setPlannerTaskDate] = useState(() => new Date().toISOString().slice(0,10));
+  const [bestieConnection, setBestieConnection] = useState(null);
+  const [bestieUpdates, setBestieUpdates] = useState([]);
+  const [bestieInviteCode, setBestieInviteCode] = useState("");
+  const [bestieJoinCode, setBestieJoinCode] = useState("");
+  const [bestieMessage, setBestieMessage] = useState("");
+  const [bestieKind, setBestieKind] = useState("encouragement");
+  const [bestieStatus, setBestieStatus] = useState("");
+  const [bestieBusy, setBestieBusy] = useState(false);
+
+  useEffect(() => {
+    if (!session || !supabase) { setBestieConnection(null); setBestieUpdates([]); return; }
+    let active = true;
+    (async () => {
+      const { data, error } = await supabase.from("bestie_connections")
+        .select("id, owner_id, partner_id, invite_code, status, created_at")
+        .or("owner_id.eq." + session.user.id + ",partner_id.eq." + session.user.id)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!active) return;
+      if (error) { setBestieStatus("Run the Bestie Connect database setup to activate this feature."); return; }
+      setBestieConnection(data || null);
+      if (data?.status === "pending" && data.owner_id === session.user.id) setBestieInviteCode(data.invite_code);
+      if (data?.status === "connected") {
+        const { data: updates, error: updateError } = await supabase.from("bestie_shared_updates")
+          .select("id, author_id, kind, content, created_at").eq("connection_id", data.id)
+          .order("created_at", { ascending: false }).limit(50);
+        if (!active) return;
+        if (!updateError) setBestieUpdates(updates || []);
+      }
+    })();
+    return () => { active = false; };
+  }, [session]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -362,6 +393,50 @@ export default function Home() {
     setAuthMessage(error ? error.message : "Account created. Check your email if confirmation is required.");
   }
 
+  async function createBestieInvite() {
+    if (!session || !supabase) { setBestieStatus("Sign in first. Your bestie needs a separate account too."); return; }
+    setBestieBusy(true); setBestieStatus("");
+    const { data, error } = await supabase.rpc("create_bestie_invite");
+    if (error) setBestieStatus("Invite creation failed. Run the Bestie Connect database setup first.");
+    else {
+      setBestieInviteCode(data);
+      const { data: connection } = await supabase.from("bestie_connections").select("*").eq("owner_id", session.user.id).eq("invite_code", data).maybeSingle();
+      setBestieConnection(connection || null);
+      setBestieStatus("Invite created! Share this code privately with your bestie.");
+    }
+    setBestieBusy(false);
+  }
+
+  async function joinBestieSpace(event) {
+    event.preventDefault();
+    if (!session || !supabase || !bestieJoinCode.trim()) return;
+    setBestieBusy(true); setBestieStatus("");
+    const { data, error } = await supabase.rpc("join_bestie_invite", { invite_code_input: bestieJoinCode.trim().toUpperCase() });
+    if (error) setBestieStatus(error.message || "That invite code could not be used. Check it and try again.");
+    else {
+      const { data: connection } = await supabase.from("bestie_connections").select("*").eq("id", data).maybeSingle();
+      setBestieConnection(connection || null); setBestieInviteCode("");
+      if (connection) {
+        const { data: updates } = await supabase.from("bestie_shared_updates").select("id, author_id, kind, content, created_at").eq("connection_id", connection.id).order("created_at", { ascending: false }).limit(50);
+        setBestieUpdates(updates || []);
+      }
+      setBestieStatus("You're connected! Your shared space is ready.");
+    }
+    setBestieBusy(false);
+  }
+
+  async function postBestieUpdate(event) {
+    event.preventDefault();
+    if (!bestieConnection || !bestieMessage.trim() || !session || !supabase) return;
+    setBestieBusy(true);
+    const { data, error } = await supabase.from("bestie_shared_updates").insert({
+      connection_id: bestieConnection.id, author_id: session.user.id, kind: bestieKind, content: bestieMessage.trim()
+    }).select("id, author_id, kind, content, created_at").single();
+    if (error) setBestieStatus("Could not share that update. Please try again.");
+    else { setBestieUpdates(prev => [data, ...prev]); setBestieMessage(""); setBestieStatus("Shared with your bestie!"); }
+    setBestieBusy(false);
+  }
+
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
     setSession(null);
@@ -477,7 +552,7 @@ export default function Home() {
       </nav>
 
       <section className="app-options" aria-label="App features">
-        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">19 tools</span></div>
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">20 tools</span></div>
         <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
           <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
@@ -486,6 +561,7 @@ export default function Home() {
           <a className="app-option" href="#timer"><span className="option-icon mint">◷</span><strong>Study timer</strong><small>Set aside focused time for Bible study.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#research"><span className="option-icon violet">⌕</span><strong>Research notebook</strong><small>Save questions, findings and Bible references.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#planner"><span className="option-icon blue">▦</span><strong>Weekly study planner</strong><small>Schedule study activities and track your week.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#bestie"><span className="option-icon violet">♡</span><strong>Bestie Connect</strong><small>Share goals, Bible plans and encouragement privately.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
           <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
@@ -503,6 +579,30 @@ export default function Home() {
           <a className="app-option" href="#history"><span className="option-icon violet">▧</span><strong>Study history</strong><small>Return to your saved study sessions.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></div>
+      </section>
+
+      <section id="bestie" className="panel bestie-connect">
+        <a className="tool-back" href="#home">← All tools</a>
+        <p className="eyebrow">GROW TOGETHER, ONE DAY AT A TIME</p><h2>Bestie Connect 💜</h2>
+        <p className="muted">A private shared space for you and your bestie. Your personal study journal, bookmarks and notes stay private.</p>
+        {!session ? <div className="bestie-locked"><strong>Sign in to get started</strong><p>Create your own account, then invite your bestie to create a separate account and join you.</p><a className="bible-open" href="#account">Go to account &amp; sync</a></div>
+        : bestieConnection?.status === "connected" ? <>
+          <div className="bestie-connected"><span>💜</span><div><strong>Your bestie space is connected</strong><small>Only the two connected accounts can see shared posts.</small></div></div>
+          <form className="bestie-compose" onSubmit={postBestieUpdate}>
+            <label>Share something together<select value={bestieKind} onChange={e=>setBestieKind(e.target.value)}><option value="encouragement">Words of encouragement</option><option value="shared_goal">A shared spiritual goal</option><option value="reading_plan">Bible reading plan update</option></select></label>
+            <label>Your message<textarea rows="3" value={bestieMessage} onChange={e=>setBestieMessage(e.target.value)} placeholder="Encourage your bestie or share a goal..." required /></label>
+            <button type="submit" disabled={bestieBusy || !bestieMessage.trim()}>{bestieBusy?"Sharing...":"Share with my bestie"}</button>
+          </form>
+          <div className="bestie-feed"><div className="section-head"><div><p className="eyebrow">YOUR SHARED SPACE</p><h3>Updates</h3></div><span className="count">{bestieUpdates.length}</span></div>
+            {bestieUpdates.length ? bestieUpdates.map(item=><article className="bestie-post" key={item.id}><small>{item.author_id===session.user.id?"You":"Your bestie"} · {item.kind==="shared_goal"?"Shared goal":item.kind==="reading_plan"?"Reading plan":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your shared space is ready. Send your first encouragement!</p>}
+          </div>
+        </> : <>
+          {bestieConnection?.status === "pending" && bestieConnection.owner_id === session.user.id ? <div className="bestie-invite"><strong>Your invite code</strong><div className="bestie-code">{bestieInviteCode || bestieConnection.invite_code}</div><p>Send this code privately to your bestie. They must sign in to their own account and enter it below.</p><button type="button" className="secondary" onClick={()=>{navigator.clipboard?.writeText(bestieInviteCode || bestieConnection.invite_code);setBestieStatus("Invite code copied.");}}>Copy invite code</button></div>
+          : <div className="bestie-invite"><strong>Connect with your bestie</strong><p>Create a private invite code, or enter a code your bestie has shared with you.</p><button type="button" onClick={createBestieInvite} disabled={bestieBusy}>{bestieBusy?"Creating...":"Create my invite code"}</button></div>}
+          <form className="bestie-join" onSubmit={joinBestieSpace}><label>Have an invite code?<input value={bestieJoinCode} onChange={e=>setBestieJoinCode(e.target.value.toUpperCase())} placeholder="Enter your bestie's code" maxLength={12}/></label><button type="submit" className="secondary" disabled={bestieBusy || !bestieJoinCode.trim()}>Join bestie space</button></form>
+        </>}
+        {bestieStatus && <p className="bestie-status" role="status">{bestieStatus}</p>}
+        <p className="bible-footnote">Both people need separate accounts. Never share your password. Personal notes remain private; only messages you post here are shared.</p>
       </section>
 
       <section id="research" className="panel research-notebook">
