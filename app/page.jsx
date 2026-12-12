@@ -143,6 +143,13 @@ export default function Home() {
   const [timerSeconds, setTimerSeconds] = useState(20 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerComplete, setTimerComplete] = useState(false);
+  const [researchNotes, setResearchNotes] = useState([]);
+  const [researchSearch, setResearchSearch] = useState("");
+  const [researchTitle, setResearchTitle] = useState("");
+  const [researchQuestion, setResearchQuestion] = useState("");
+  const [researchReferences, setResearchReferences] = useState("");
+  const [researchFindings, setResearchFindings] = useState("");
+  const [researchConclusion, setResearchConclusion] = useState("");
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -164,6 +171,8 @@ export default function Home() {
 
 
   useEffect(() => {
+    const savedResearch = localStorage.getItem("bible-research-notes");
+    if (savedResearch) { try { setResearchNotes(JSON.parse(savedResearch)); } catch { localStorage.removeItem("bible-research-notes"); } }
     const savedBookmarks = localStorage.getItem("bible-bookmarks");
     const savedMeetings = localStorage.getItem("bible-meeting-prep");
     const savedCards = localStorage.getItem("bible-memory-cards");
@@ -463,13 +472,14 @@ export default function Home() {
       </nav>
 
       <section className="app-options" aria-label="App features">
-        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">17 tools</span></div>
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">18 tools</span></div>
         <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
           <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#plan"><span className="option-icon blue">▤</span><strong>Reading plan</strong><small>Follow your seven-day Bible plan.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#calendar"><span className="option-icon violet">▦</span><strong>Activity calendar</strong><small>Review your spiritual activity.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#timer"><span className="option-icon mint">◷</span><strong>Study timer</strong><small>Set aside focused time for Bible study.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#research"><span className="option-icon violet">⌕</span><strong>Research notebook</strong><small>Save questions, findings and Bible references.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
           <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
@@ -487,6 +497,50 @@ export default function Home() {
           <a className="app-option" href="#history"><span className="option-icon violet">▧</span><strong>Study history</strong><small>Return to your saved study sessions.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></div>
+      </section>
+
+      <section id="research" className="panel research-notebook">
+        <a className="tool-back" href="#home">← All tools</a>
+        <p className="eyebrow">YOUR PERSONAL RESEARCH SPACE</p>
+        <h2>Personal research notebook</h2>
+        <p className="muted">Capture a Bible question, record what you discover, and keep the scriptures and conclusions together.</p>
+        <form className="research-form" onSubmit={async (event) => {
+          event.preventDefault();
+          if (!researchTitle.trim() || !researchQuestion.trim()) return;
+          const item = {id: crypto.randomUUID(), title: researchTitle.trim(), question: researchQuestion.trim(), references: researchReferences.trim(), findings: researchFindings.trim(), conclusion: researchConclusion.trim(), date: new Date().toISOString().slice(0,10)};
+          const next = [item, ...researchNotes];
+          setResearchNotes(next);
+          localStorage.setItem("bible-research-notes", JSON.stringify(next));
+          const summary = ["Research question: " + item.question, "Bible references: " + (item.references || "Not added"), "Findings: " + (item.findings || "Not added"), "Conclusion: " + (item.conclusion || "Not added")].join("\\n\\n");
+          const journalEntry = {id:item.id, passage:"Research: " + item.title, date:item.date, notes:summary};
+          saveLocal([journalEntry, ...entries]);
+          if (session && supabase) {
+            const {error} = await supabase.from("study_entries").insert({id:item.id,user_id:session.user.id,passage:journalEntry.passage,study_date:item.date,notes:summary});
+            setAuthMessage(error ? "Notebook saved on this device. Cloud backup needs attention: " + error.message : "Research note saved and synced.");
+          } else setAuthMessage("Research note saved on this device. Sign in to sync it across devices.");
+          setResearchTitle(""); setResearchQuestion(""); setResearchReferences(""); setResearchFindings(""); setResearchConclusion("");
+        }}>
+          <label>Research title<input value={researchTitle} onChange={event=>setResearchTitle(event.target.value)} placeholder="e.g. What does loyalty mean?" required /></label>
+          <label>Question to research<textarea value={researchQuestion} onChange={event=>setResearchQuestion(event.target.value)} placeholder="What question do you want to answer?" rows="2" required /></label>
+          <label>Bible references<input value={researchReferences} onChange={event=>setResearchReferences(event.target.value)} placeholder="e.g. Ruth 1:16, 17; Proverbs 17:17" /></label>
+          <label>Research findings<textarea value={researchFindings} onChange={event=>setResearchFindings(event.target.value)} placeholder="Record the points you discover..." rows="4" /></label>
+          <label>My conclusion<textarea value={researchConclusion} onChange={event=>setResearchConclusion(event.target.value)} placeholder="What have you learned?" rows="3" /></label>
+          <button type="submit">Save research note</button>
+        </form>
+        <div className="research-saved">
+          <div className="section-head"><div><p className="eyebrow">YOUR COLLECTION</p><h3>Saved research</h3></div><span className="count">{researchNotes.length}</span></div>
+          <input aria-label="Search saved research" value={researchSearch} onChange={event=>setResearchSearch(event.target.value)} placeholder="Search titles, questions, references..." />
+          {researchNotes.filter(item=>[item.title,item.question,item.references,item.findings,item.conclusion].join(" ").toLowerCase().includes(researchSearch.toLowerCase())).length === 0
+            ? <p className="empty">{researchNotes.length ? "No research notes match that search." : "Your research collection is empty. Save your first question above."}</p>
+            : researchNotes.filter(item=>[item.title,item.question,item.references,item.findings,item.conclusion].join(" ").toLowerCase().includes(researchSearch.toLowerCase())).map(item=><article className="research-item" key={item.id}>
+                <div className="research-item-head"><div><small>{item.date}</small><h4>{item.title}</h4></div><button type="button" className="secondary" onClick={()=>{const next=researchNotes.filter(note=>note.id!==item.id);setResearchNotes(next);localStorage.setItem("bible-research-notes",JSON.stringify(next));}}>Delete</button></div>
+                <p><strong>Question</strong>{item.question}</p>
+                {item.references && <p><strong>Bible references</strong>{item.references}</p>}
+                {item.findings && <p><strong>Findings</strong>{item.findings}</p>}
+                {item.conclusion && <p><strong>Conclusion</strong>{item.conclusion}</p>}
+              </article>)}
+        </div>
+        <p className="bible-footnote">Your notes are saved on this device and added to your study history. When signed in, new notes are also backed up to your account.</p>
       </section>
 
       <section id="timer" className="panel study-timer">
