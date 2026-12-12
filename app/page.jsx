@@ -165,7 +165,7 @@ export default function Home() {
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
           {session && <button className="quiet" onClick={signOut}>Sign out</button>}
         </div>
-        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Connecting to cloud storage…" : cloudReady ? "✓ Your study history is synced with your account" : "Cloud sync needs attention. See the message below."}</p></> : (
+        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Connecting to cloud storage…" : cloudReady ? "✓ Your study history is synced with your account" : "Cloud sync needs attention."}</p>{authMessage && <p className="notice sync-message" role="status">{authMessage}</p>}</> : (
           <form onSubmit={signIn} className="auth-form">
             <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required /></label>
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} /></label>
@@ -184,7 +184,6 @@ export default function Home() {
           <label>What did you learn?<textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write your thoughts, lessons, and points to remember..." rows={4} /></label>
           <button type="submit" disabled={saving}>{saving ? "Syncing…" : "Save study session"}</button>
         </form>
-        {authMessage && session && <p className="notice sync-message">{authMessage}</p>}
       </section>
 
       <section className="journal">
