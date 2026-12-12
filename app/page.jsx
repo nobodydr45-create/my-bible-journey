@@ -162,6 +162,9 @@ export default function Home() {
   const [bestieFilter, setBestieFilter] = useState("all");
   const [bestieStatus, setBestieStatus] = useState("");
   const [bestieBusy, setBestieBusy] = useState(false);
+  const [bestieProfiles, setBestieProfiles] = useState([]);
+  const [profileName, setProfileName] = useState("");
+  const [profileAvatar, setProfileAvatar] = useState("💜");
   const bestieChallengeTitle = "7-Day Bible Reading Challenge";
   const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
@@ -229,6 +232,45 @@ export default function Home() {
     })();
     return () => { active = false; };
   }, [session]);
+
+  useEffect(() => {
+    if (!session || !supabase || bestieConnection?.status !== "connected") {
+      setBestieProfiles([]);
+      return;
+    }
+    let active = true;
+    const partnerId = bestieConnection.owner_id === session.user.id ? bestieConnection.partner_id : bestieConnection.owner_id;
+    (async () => {
+      const { data, error } = await supabase.from("bestie_profiles")
+        .select("user_id, display_name, avatar, updated_at")
+        .in("user_id", [session.user.id, partnerId]);
+      if (!active) return;
+      if (!error) {
+        const profiles = data || [];
+        setBestieProfiles(profiles);
+        const mine = profiles.find(item => item.user_id === session.user.id);
+        setProfileName(mine?.display_name || session.user.user_metadata?.display_name || "");
+        setProfileAvatar(mine?.avatar || "💜");
+      } else setBestieStatus("Profile sync needs the latest Bestie profile database setup.");
+    })();
+    return () => { active = false; };
+  }, [session, bestieConnection?.id, bestieConnection?.status]);
+
+  async function saveBestieProfile(event) {
+    event.preventDefault();
+    if (!session || !supabase || !profileName.trim()) return;
+    setBestieBusy(true);
+    const { data, error } = await supabase.from("bestie_profiles").upsert({
+      user_id: session.user.id, display_name: profileName.trim(), avatar: profileAvatar,
+      updated_at: new Date().toISOString()
+    }).select("user_id, display_name, avatar, updated_at").single();
+    if (error) setBestieStatus("Could not save your profile. Please try again.");
+    else {
+      setBestieProfiles(prev => [...prev.filter(item => item.user_id !== session.user.id), data]);
+      setBestieStatus("Your profile is saved. 💜");
+    }
+    setBestieBusy(false);
+  }
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -633,6 +675,20 @@ export default function Home() {
         {!session ? <div className="bestie-locked"><strong>Sign in to get started</strong><p>Create your own account, then invite your bestie to create a separate account and join you.</p><a className="bible-open" href="#account">Go to account &amp; sync</a></div>
         : bestieConnection?.status === "connected" ? <>
           <div className="bestie-connected"><span>💜</span><div><strong>Your bestie space is connected</strong><small>Only the two connected accounts can see shared posts.</small></div></div>
+          <div className="bestie-profile-card">
+            <div className="section-head"><div><p className="eyebrow">YOUR LITTLE CORNER</p><h3>Personal profiles ✨</h3></div><span className="count">👯</span></div>
+            <p className="bestie-calendar-intro">Choose your display name and avatar. Your bestie will see your profile here, while your private study notes stay yours.</p>
+            <div className="bestie-profile-pair">
+              <div className="bestie-profile-preview"><span className="bestie-profile-avatar">{bestieProfiles.find(item=>item.user_id===session.user.id)?.avatar || profileAvatar}</span><strong>{bestieProfiles.find(item=>item.user_id===session.user.id)?.display_name || profileName || "Your profile"}</strong><small>{myChallengeDays} challenge check-ins</small></div>
+              <div className="bestie-profile-preview partner"><span className="bestie-profile-avatar">{bestieProfiles.find(item=>item.user_id!==session.user.id)?.avatar || "🌟"}</span><strong>{bestieProfiles.find(item=>item.user_id!==session.user.id)?.display_name || "Bestie"}</strong><small>{partnerChallengeDays} challenge check-ins</small></div>
+            </div>
+            <form className="bestie-profile-form" onSubmit={saveBestieProfile}>
+              <label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="What should your bestie call you?" maxLength={40} required /></label>
+              <label>Pick your avatar</label>
+              <div className="bestie-avatar-picker">{["💜","🌸","🦋","🌻","⭐","🐻","🧸","🌙","🔥","📖","🕊️","☀️"].map((avatar,index)=><button type="button" key={avatar+index} className={profileAvatar===avatar?"selected":""} aria-pressed={profileAvatar===avatar} onClick={()=>setProfileAvatar(avatar)}>{avatar}</button>)}</div>
+              <button type="submit" disabled={bestieBusy || !profileName.trim()}>{bestieBusy?"Saving...":"Save my profile"}</button>
+            </form>
+          </div>
           <div className="bestie-challenge-card">
             <div className="bestie-challenge-top"><span>🏆</span><div><strong>7-Day Bible Reading Challenge</strong><small>Build a reading rhythm together, one day at a time.</small></div></div>
             {activeBestieChallenge ? <>
