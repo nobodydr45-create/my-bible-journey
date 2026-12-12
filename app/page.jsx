@@ -166,6 +166,18 @@ export default function Home() {
   const [profileName, setProfileName] = useState("");
   const [profileAvatar, setProfileAvatar] = useState("💜");
   const [profileTheme, setProfileTheme] = useState("lavender");
+  const [groupSpaces, setGroupSpaces] = useState([]);
+  const [activeGroupId, setActiveGroupId] = useState("");
+  const [groupMembers, setGroupMembers] = useState([]);
+  const [groupUpdates, setGroupUpdates] = useState([]);
+  const [groupNameInput, setGroupNameInput] = useState("");
+  const [groupJoinCode, setGroupJoinCode] = useState("");
+  const [groupInviteCode, setGroupInviteCode] = useState("");
+  const [groupMessage, setGroupMessage] = useState("");
+  const [groupKind, setGroupKind] = useState("encouragement");
+  const [groupStatus, setGroupStatus] = useState("");
+  const [groupBusy, setGroupBusy] = useState(false);
+
   const bestieChallengeTitle = "7-Day Bible Reading Challenge";
   const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
@@ -289,6 +301,92 @@ export default function Home() {
       setBestieStatus("Your profile is saved. 💜");
     }
     setBestieBusy(false);
+  }
+
+
+  useEffect(() => {
+    if (!session || !supabase) { setGroupSpaces([]); setGroupMembers([]); setGroupUpdates([]); setActiveGroupId(""); return; }
+    let active = true;
+    (async () => {
+      const { data: memberships, error } = await supabase.from("bible_group_members").select("group_id, role").eq("user_id", session.user.id);
+      if (!active) return;
+      if (error) { setGroupStatus("Group Connect database setup is not available yet."); return; }
+      const ids = (memberships || []).map(item => item.group_id);
+      if (!ids.length) { setGroupSpaces([]); setGroupMembers([]); setGroupUpdates([]); setActiveGroupId(""); return; }
+      const { data: groups, error: groupError } = await supabase.from("bible_groups").select("id,name,invite_code,owner_id,created_at").in("id", ids).order("created_at", {ascending:false});
+      if (!active) return;
+      if (groupError) { setGroupStatus("Could not load your groups."); return; }
+      setGroupSpaces(groups || []);
+      const chosen = (groups || []).some(item => item.id === activeGroupId) ? activeGroupId : groups?.[0]?.id || "";
+      setActiveGroupId(chosen);
+    })();
+    return () => { active = false; };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session || !supabase || !activeGroupId) { setGroupMembers([]); setGroupUpdates([]); return; }
+    let active = true;
+    (async () => {
+      const [membersResult, updatesResult] = await Promise.all([
+        supabase.from("bible_group_members").select("group_id,user_id,role,joined_at").eq("group_id", activeGroupId),
+        supabase.from("bible_group_updates").select("id,group_id,author_id,update_type,content,created_at").eq("group_id", activeGroupId).order("created_at",{ascending:false}).limit(60)
+      ]);
+      if (!active) return;
+      if (!membersResult.error) {
+        const members = membersResult.data || [];
+        const ids = members.map(item => item.user_id);
+        const { data: profiles } = ids.length ? await supabase.from("bestie_profiles").select("user_id,display_name,avatar").in("user_id",ids) : {data:[]};
+        if (!active) return;
+        setGroupMembers(members.map(member => ({...member, profile:(profiles || []).find(profile => profile.user_id === member.user_id)})));
+      }
+      if (!updatesResult.error) setGroupUpdates(updatesResult.data || []);
+      else setGroupStatus("Could not load group updates.");
+    })();
+    return () => { active = false; };
+  }, [session, activeGroupId]);
+
+  async function createBibleGroup(event) {
+    event.preventDefault();
+    if (!session || !supabase || !groupNameInput.trim()) return;
+    setGroupBusy(true); setGroupStatus("");
+    const { data, error } = await supabase.rpc("create_bible_group", {group_name_input:groupNameInput.trim()});
+    if (error) setGroupStatus(error.message || "Could not create your group.");
+    else {
+      setGroupNameInput("");
+      setGroupInviteCode(data.invite_code);
+      setGroupSpaces(prev => [data,...prev.filter(item=>item.id!==data.id)]);
+      setActiveGroupId(data.id);
+      setGroupStatus("Your group is ready! Share the invite code with your study friends. 💜");
+    }
+    setGroupBusy(false);
+  }
+
+  async function joinBibleGroup(event) {
+    event.preventDefault();
+    if (!session || !supabase || !groupJoinCode.trim()) return;
+    setGroupBusy(true); setGroupStatus("");
+    const { data, error } = await supabase.rpc("join_bible_group", {invite_code_input:groupJoinCode.trim().toUpperCase()});
+    if (error) setGroupStatus(error.message || "That invite code could not be used.");
+    else {
+      setGroupJoinCode("");
+      const { data: groups } = await supabase.from("bible_groups").select("id,name,invite_code,owner_id,created_at").eq("id",data).maybeSingle();
+      if (groups) setGroupSpaces(prev=>[groups,...prev.filter(item=>item.id!==groups.id)]);
+      setActiveGroupId(data);
+      setGroupStatus("You joined the Bible study group! 🎉");
+    }
+    setGroupBusy(false);
+  }
+
+  async function postBibleGroupUpdate(event) {
+    event.preventDefault();
+    if (!session || !supabase || !activeGroupId || !groupMessage.trim()) return;
+    setGroupBusy(true);
+    const { data, error } = await supabase.from("bible_group_updates").insert({
+      group_id:activeGroupId, author_id:session.user.id, update_type:groupKind, content:groupMessage.trim()
+    }).select("id,group_id,author_id,update_type,content,created_at").single();
+    if (error) setGroupStatus("Could not share that group update. Please try again.");
+    else { setGroupUpdates(prev=>[data,...prev]); setGroupMessage(""); setGroupStatus("Shared with the group! ✨"); }
+    setGroupBusy(false);
   }
 
   useEffect(() => {
@@ -791,6 +889,32 @@ export default function Home() {
         </>}
         {bestieStatus && <p className="bestie-status" role="status">{bestieStatus}</p>}
         <p className="bible-footnote">Both people need separate accounts. Never share your password. Personal notes remain private; only messages you post here are shared.</p>
+      </section>
+
+
+      <section id="groups" className="panel group-connect">
+        <a className="tool-back" href="#home">← All tools</a>
+        <p className="eyebrow">MORE FRIENDS, MORE BIBLE STUDY</p>
+        <h2>Group Connect 👥</h2>
+        <p className="muted">Create a Bible study circle, invite multiple friends, share reading plans and encourage one another. Your private journal stays private.</p>
+        {!session ? <div className="group-empty"><strong>Sign in to start a group</strong><p>Everyone joins with their own account. Only invited group members can see the group's posts.</p><a className="bible-open" href="#account">Go to account &amp; sync</a></div> : <>
+          <div className="group-create-card"><div><strong>Start a new group ✨</strong><small>Give your Bible study circle a name.</small></div>
+            <form onSubmit={createBibleGroup}><input value={groupNameInput} onChange={e=>setGroupNameInput(e.target.value)} placeholder="e.g. Faith Builders" maxLength={50} required /><button type="submit" disabled={groupBusy || groupNameInput.trim().length<2}>{groupBusy?"Creating...":"Create group"}</button></form>
+          </div>
+          <form className="group-join-form" onSubmit={joinBibleGroup}><label>Got an invite code? <input value={groupJoinCode} onChange={e=>setGroupJoinCode(e.target.value.toUpperCase())} placeholder="Enter group code" maxLength={12}/></label><button type="submit" className="secondary" disabled={groupBusy || !groupJoinCode.trim()}>Join a group</button></form>
+          {groupInviteCode && <div className="group-invite"><small>YOUR LATEST GROUP INVITE CODE</small><strong>{groupInviteCode}</strong><button type="button" className="secondary" onClick={()=>{navigator.clipboard?.writeText(groupInviteCode);setGroupStatus("Group invite code copied.");}}>Copy code</button></div>}
+          {groupSpaces.length ? <>
+            <div className="group-switcher"><label>Your groups <select value={activeGroupId} onChange={e=>{setActiveGroupId(e.target.value);setGroupInviteCode(groupSpaces.find(group=>group.id===e.target.value)?.invite_code || "");}}>{groupSpaces.map(group=><option key={group.id} value={group.id}>{group.name}</option>)}</select></label><span>{groupMembers.length} members</span></div>
+            <div className="group-members"><strong>Who's in the circle</strong><div>{groupMembers.map(member=><span key={member.user_id}><i>{member.profile?.avatar || "💜"}</i>{member.user_id===session.user.id?"You":member.profile?.display_name || "Group member"}{member.role==="owner"?" · Admin":""}</span>)}</div></div>
+            <div className="group-starters"><strong>Quick share</strong><div><button type="button" onClick={()=>{setGroupKind("reading_plan");setGroupMessage("Today's reading: \nOne thing I learned: \nA question for the group: ");}}>📖 Reading</button><button type="button" onClick={()=>{setGroupKind("shared_goal");setGroupMessage("Our group goal this week: \nHow we can help each other: ");}}>🎯 Group goal</button><button type="button" onClick={()=>{setGroupKind("encouragement");setGroupMessage("A little encouragement for everyone: ");}}>💜 Encourage</button></div></div>
+            <form className="group-compose" onSubmit={postBibleGroupUpdate}><label>Post to your group <select value={groupKind} onChange={e=>setGroupKind(e.target.value)}><option value="encouragement">Encouragement</option><option value="shared_goal">Shared goal</option><option value="reading_plan">Reading plan</option></select></label><textarea rows="3" value={groupMessage} onChange={e=>setGroupMessage(e.target.value)} placeholder="Share a scripture, lesson, goal or encouragement..." required /><button type="submit" disabled={groupBusy || !groupMessage.trim()}>{groupBusy?"Sharing...":"Share with group"}</button></form>
+            <div className="group-feed"><div className="section-head"><div><p className="eyebrow">THE GROUP WALL</p><h3>Recent updates</h3></div><span className="count">{groupUpdates.length}</span></div>
+              {groupUpdates.length ? groupUpdates.map(item=><article key={item.id}><small>{item.author_id===session.user.id?"You":groupMembers.find(member=>member.user_id===item.author_id)?.profile?.display_name || "Group member"} · {item.update_type==="reading_plan"?"Bible reading":item.update_type==="shared_goal"?"Group goal":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your group wall is ready. Share the first thought! 🌱</p>}
+            </div>
+          </> : <div className="group-empty"><strong>Your group space is waiting 🌱</strong><p>Create a group above or join one with an invite code. You can belong to more than one group.</p></div>}
+        </>}
+        {groupStatus && <p className="group-status" role="status">{groupStatus}</p>}
+        <p className="bible-footnote">Group invite codes are for people you trust. Members can see group posts and the member list, but not one another's private study journals.</p>
       </section>
 
       <section id="research" className="panel research-notebook">
