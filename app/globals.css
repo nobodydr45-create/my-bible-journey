@@ -571,3 +571,28 @@ button:hover,.bible-open:hover{background:#365d75}
 .group-leaderboard-empty{font-size:12px;color:var(--muted,#999);line-height:1.5}
 .group-leaderboard-footnote{display:block;margin-top:12px;line-height:1.5}
 @media(max-width:380px){.group-leaderboard{padding:13px}.group-leaderboard-list article{gap:6px;padding:9px}.group-member-progress>div:first-child{align-items:flex-start;flex-direction:column;gap:2px}.group-member-progress>div:first-child small{text-align:left}}
+
+
+/* Group Connect: virtual rewards centre */
+.group-rewards-centre{margin:18px 0;padding:17px;border:1px solid rgba(139,117,190,.25);border-radius:20px;background:linear-gradient(145deg,rgba(238,190,125,.11),rgba(148,121,204,.10))}
+.group-rewards-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.group-rewards-top>div:first-child{min-width:0}
+.group-rewards-top>div:first-child>span{font-size:9px;font-weight:900;letter-spacing:1.3px;color:var(--accent,#9272c5)}
+.group-rewards-top h3{margin:5px 0;font-size:17px}
+.group-rewards-top p{margin:0;font-size:11px;line-height:1.5;color:var(--muted,#999)}
+.group-points-wallet{flex:none;display:grid;place-items:center;min-width:68px;padding:10px;border-radius:15px;background:rgba(255,255,255,.58);border:1px solid rgba(150,130,180,.2)}
+.group-points-wallet strong{font-size:23px;line-height:1.1}
+.group-points-wallet small{font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted,#999)}
+.group-points-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:15px 0}
+.group-points-guide span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px;border-radius:11px;background:rgba(255,255,255,.45);font-size:10px}
+.group-points-guide b{white-space:nowrap;color:var(--accent,#9272c5)}
+.group-reward-grid{display:grid;gap:8px}
+.group-reward-grid article{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid var(--line,rgba(150,140,170,.17));border-radius:13px;background:rgba(255,255,255,.45)}
+.group-reward-grid article.unlocked{border-color:rgba(71,163,128,.38);background:rgba(71,163,128,.10)}
+.group-reward-grid article>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(148,121,204,.13);font-size:19px}
+.group-reward-grid article>div{display:grid;gap:3px;min-width:0}
+.group-reward-grid article strong{font-size:11px}
+.group-reward-grid article small{font-size:9px;line-height:1.35;color:var(--muted,#999)}
+.group-reward-grid article>b{font-size:9px;white-space:nowrap}
+.group-rewards-note{display:block;margin-top:11px;font-size:9px;line-height:1.5;color:var(--muted,#999)}
+@media(max-width:380px){.group-rewards-centre{padding:13px}.group-points-guide{gap:5px}.group-points-guide span{font-size:9px;padding:8px}.group-reward-grid article{grid-template-columns:30px minmax(0,1fr);gap:7px}.group-reward-grid article>b{grid-column:2}}
