@@ -64,6 +64,21 @@ const BIBLE_TOPICS = [
   {name:"Family and friendship",intro:"Bible principles for strong, kind relationships.",refs:[["Ephesians 5:33","Ephesians",5],["Ephesians 6:1-4","Ephesians",6],["Proverbs 17:17","Proverbs",17],["Colossians 3:12-14","Colossians",3]]}
 ];
 
+const BIBLE_CHARACTERS = [
+  {name:"Abraham",role:"A man of faith",summary:"Left his homeland when Jehovah directed him and showed trust in God's promises.",lessons:["Faith involves acting on what Jehovah asks.","Patience is important while waiting for promises."],refs:[["Genesis 12","Genesis",12],["Genesis 15","Genesis",15],["Hebrews 11:8-12","Hebrews",11]]},
+  {name:"Sarah",role:"A woman of faith",summary:"Trusted Jehovah even when the promise of having a son seemed impossible.",lessons:["Jehovah can do what seems impossible to humans.","Faith can grow even while we wait."],refs:[["Genesis 18","Genesis",18],["Genesis 21","Genesis",21],["Hebrews 11:11","Hebrews",11]]},
+  {name:"Joseph",role:"A faithful son and servant",summary:"Stayed loyal to Jehovah through betrayal, injustice, and responsibility in Egypt.",lessons:["Keep your integrity when treated unfairly.","Forgiveness can help heal family relationships."],refs:[["Genesis 37","Genesis",37],["Genesis 39","Genesis",39],["Genesis 45","Genesis",45]]},
+  {name:"Moses",role:"A humble leader",summary:"Was used to lead the Israelites out of Egypt and guide them through the wilderness.",lessons:["Jehovah can help us face assignments that feel beyond us.","Humility and patience matter when leading others."],refs:[["Exodus 3","Exodus",3],["Exodus 14","Exodus",14],["Numbers 12:3","Numbers",12]]},
+  {name:"Ruth",role:"A loyal friend",summary:"Showed loyal love to Naomi and chose to worship Jehovah.",lessons:["Loyal love is shown through actions.","Jehovah values sincere people from every background."],refs:[["Ruth 1","Ruth",1],["Ruth 2","Ruth",2],["Ruth 4","Ruth",4]]},
+  {name:"Hannah",role:"A woman of prayer",summary:"Prayed earnestly to Jehovah and kept her promise after Samuel was born.",lessons:["Speak openly to Jehovah in prayer.","Show gratitude when prayers are answered."],refs:[["1 Samuel 1","1 Samuel",1],["1 Samuel 2","1 Samuel",2]]},
+  {name:"David",role:"A courageous king",summary:"Showed courage against Goliath and, despite serious mistakes, repented and sought Jehovah.",lessons:["Rely on Jehovah rather than your own strength.","Accept correction and sincerely repent."],refs:[["1 Samuel 17","1 Samuel",17],["Psalm 51","Psalms",51],["1 Samuel 24","1 Samuel",24]]},
+  {name:"Esther",role:"A courageous queen",summary:"Risked her position to speak up and help protect her people.",lessons:["Courage may mean speaking up at the right time.","Use your position to help others."],refs:[["Esther 4","Esther",4],["Esther 5","Esther",5],["Esther 7","Esther",7]]},
+  {name:"Daniel",role:"A man of integrity",summary:"Maintained his worship and habits of prayer while living in a foreign land.",lessons:["Decide in advance to stay loyal to Jehovah.","Keep a regular routine of prayer."],refs:[["Daniel 1","Daniel",1],["Daniel 6","Daniel",6]]},
+  {name:"Mary",role:"The mother of Jesus",summary:"Accepted a unique assignment with humility and expressed confidence in Jehovah.",lessons:["Be willing to serve Jehovah humbly.","Think deeply about spiritual matters."],refs:[["Luke 1:26-38","Luke",1],["Luke 2:19","Luke",2],["Luke 2:41-52","Luke",2]]},
+  {name:"Peter",role:"An apostle of Jesus",summary:"Made mistakes but accepted help, grew in courage, and became a devoted apostle.",lessons:["A mistake does not have to define your future.","Accept counsel and keep growing."],refs:[["Luke 22:54-62","Luke",22],["John 21:15-19","John",21],["Acts 4:18-20","Acts",4]]},
+  {name:"Paul",role:"An apostle and missionary",summary:"Changed his course after learning the truth about Jesus and worked hard to encourage congregations.",lessons:["Be willing to change when you learn better.","Persevere and encourage others through difficulties."],refs:[["Acts 9:1-22","Acts",9],["Acts 16:22-34","Acts",16],["2 Timothy 4:7, 8","2 Timothy",4]]}
+];
+
 export default function Home() {
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState("");
@@ -109,6 +124,8 @@ export default function Home() {
   const [assistantFocus, setAssistantFocus] = useState("Understand the passage");
   const [assistantReady, setAssistantReady] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState("Anxiety and peace");
+  const [characterSearch, setCharacterSearch] = useState("");
+  const [selectedCharacter, setSelectedCharacter] = useState("Abraham");
 
 
 
@@ -458,6 +475,28 @@ export default function Home() {
           <label>Answer / back of card<textarea rows={2} value={newCardAnswer} onChange={e=>setNewCardAnswer(e.target.value)} placeholder="Write the answer in your own words..." /></label>
           <button type="submit" disabled={!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim()}>Add memory card</button>
         </form>
+      </section>
+
+      <section className="panel character-explorer">
+        <p className="eyebrow">PEOPLE • FAITH • LESSONS</p>
+        <h2>Bible character explorer</h2>
+        <p className="muted plan-intro">Meet people from the Bible, explore key moments in their lives, and reflect on lessons you can apply today.</p>
+        <label className="character-search">Find a Bible character
+          <input value={characterSearch} onChange={e=>setCharacterSearch(e.target.value)} placeholder="Search names, e.g. Ruth or Daniel" />
+        </label>
+        <div className="character-list">
+          {BIBLE_CHARACTERS.filter(person=>person.name.toLowerCase().includes(characterSearch.trim().toLowerCase())).map(person=><button type="button" className={selectedCharacter===person.name?"character-chip active":"character-chip"} key={person.name} onClick={()=>setSelectedCharacter(person.name)}>{person.name}</button>)}
+        </div>
+        {BIBLE_CHARACTERS.filter(person=>person.name===selectedCharacter && person.name.toLowerCase().includes(characterSearch.trim().toLowerCase())).map(person=><div className="character-detail" key={person.name}>
+          <span className="character-role">{person.role}</span>
+          <h3>{person.name}</h3>
+          <p>{person.summary}</p>
+          <strong>Lessons to reflect on</strong>
+          <ul>{person.lessons.map(lesson=><li key={lesson}>{lesson}</li>)}</ul>
+          <strong>Read these Bible accounts</strong>
+          <div className="character-references">{person.refs.map(([reference,book,chapter])=>{const slug=BIBLE_BOOKS.find(item=>item[0]===book)?.[1];return <a key={reference} href={`https://www.jw.org/en/library/bible/study-bible/books/${slug}/${chapter}/`} target="_blank" rel="noreferrer">{reference} ↗</a>;})}</div>
+        </div>)}
+        {BIBLE_CHARACTERS.every(person=>!person.name.toLowerCase().includes(characterSearch.trim().toLowerCase()))&&<p className="muted">No character found. Try another name.</p>}
       </section>
 
       <section className="panel topic-explorer">
