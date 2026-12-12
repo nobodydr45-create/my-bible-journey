@@ -263,3 +263,40 @@ using (
       and public.is_bible_group_member(gm.group_id)
   )
 );
+
+
+-- Private one-to-one live chat for connected Bestie accounts.
+create table if not exists public.bestie_chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  connection_id uuid not null references public.bestie_connections(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  message text not null check (char_length(btrim(message)) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists bestie_chat_messages_connection_created_idx
+  on public.bestie_chat_messages(connection_id, created_at);
+alter table public.bestie_chat_messages enable row level security;
+revoke all on public.bestie_chat_messages from anon;
+grant select, insert on public.bestie_chat_messages to authenticated;
+drop policy if exists "Connected besties can read chat messages" on public.bestie_chat_messages;
+create policy "Connected besties can read chat messages"
+on public.bestie_chat_messages for select to authenticated
+using (exists (
+  select 1 from public.bestie_connections c
+  where c.id = bestie_chat_messages.connection_id and c.status = 'connected'
+    and (c.owner_id = (select auth.uid()) or c.partner_id = (select auth.uid()))
+));
+drop policy if exists "Connected besties can send chat messages" on public.bestie_chat_messages;
+create policy "Connected besties can send chat messages"
+on public.bestie_chat_messages for insert to authenticated
+with check (sender_id = (select auth.uid()) and exists (
+  select 1 from public.bestie_connections c
+  where c.id = bestie_chat_messages.connection_id and c.status = 'connected'
+    and (c.owner_id = (select auth.uid()) or c.partner_id = (select auth.uid()))
+));
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='bestie_chat_messages') then
+    alter publication supabase_realtime add table public.bestie_chat_messages;
+  end if;
+end $$;
