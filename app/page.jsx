@@ -34,18 +34,25 @@ export default function Home() {
   useEffect(() => {
     if (!session || !supabase) {
       setCloudReady(false);
+      setLoadingEntries(false);
       return;
     }
     let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
     async function loadCloudEntries() {
       setLoadingEntries(true);
-      const { data, error } = await supabase.from("study_entries")
-        .select("id, passage, study_date, notes, created_at")
-        .order("study_date", { ascending: false });
-      if (!active) return;
-      if (error) {
-        setAuthMessage("Cloud sync setup needed: " + error.message);
-      } else {
+      setCloudReady(false);
+      setAuthMessage("");
+      try {
+        const { data, error } = await supabase.from("study_entries")
+          .select("id, passage, study_date, notes, created_at")
+          .order("study_date", { ascending: false })
+          .abortSignal(controller.signal);
+        if (!active) return;
+        if (error) throw error;
+
         const cloudEntries = (data || []).map(row => ({
           id: row.id, passage: row.passage, date: row.study_date, notes: row.notes || ""
         }));
@@ -60,21 +67,35 @@ export default function Home() {
               id: entry.id, user_id: session.user.id, passage: entry.passage,
               study_date: entry.date, notes: entry.notes || ""
             }))
-          );
-          if (uploadError) setAuthMessage("Your older device entries could not sync yet: " + uploadError.message);
-          else cloudEntries.push(...pendingLocal);
+          ).abortSignal(controller.signal);
+          if (uploadError) throw uploadError;
+          cloudEntries.push(...pendingLocal);
         }
         if (active) {
           cloudEntries.sort((a, b) => b.date.localeCompare(a.date));
           setEntries(cloudEntries);
           localStorage.setItem("bible-study-entries", JSON.stringify(cloudEntries));
           setCloudReady(true);
+          setAuthMessage("Your study history is synced with the cloud.");
         }
+      } catch (error) {
+        if (active) {
+          const timedOut = error?.name === "AbortError";
+          setAuthMessage(timedOut
+            ? "Cloud sync is taking too long. Check your internet connection and try refreshing."
+            : "Cloud sync could not finish: " + (error?.message || "Please refresh and try again."));
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (active) setLoadingEntries(false);
       }
-      if (active) setLoadingEntries(false);
     }
     loadCloudEntries();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [session]);
 
   function saveLocal(next) {
@@ -144,7 +165,7 @@ export default function Home() {
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
           {session && <button className="quiet" onClick={signOut}>Sign out</button>}
         </div>
-        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Loading your saved studies…" : cloudReady ? "✓ Your study history is syncing with your account" : "Connecting to cloud storage…"}</p></> : (
+        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Connecting to cloud storage…" : cloudReady ? "✓ Your study history is synced with your account" : "Cloud sync needs attention. See the message below."}</p></> : (
           <form onSubmit={signIn} className="auth-form">
             <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required /></label>
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} /></label>
