@@ -193,3 +193,31 @@ section[id],.journal[id]{scroll-margin-top:88px}
 @media(min-width:620px){.option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app-option{min-height:170px;padding:17px}}
 @media(min-width:900px){.option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app-options{padding:27px}}
 @media(max-width:520px){.app-options{padding:17px;border-radius:17px}.options-heading{align-items:flex-start}.options-heading h2{font-size:21px}.option-grid{gap:9px}.app-option{min-height:157px;padding:12px;border-radius:14px}.option-icon{width:35px;height:35px;margin-bottom:10px}.app-option strong{font-size:12px}.app-option small{font-size:9px}.app-option>b{font-size:9px}}
+
+
+/* JW Library-inspired navigation and reading-first presentation */
+:root{--purple:#52758b;--purple-dark:#365d75;--lime:#e8f0f4}
+.top h1{color:#263b49}
+.top .mark,.sidebar-mark{background:#52758b}
+.top .eyebrow,.eyebrow{color:#52758b}
+.feature-nav a:hover,.feature-nav a:hover span{color:#365d75}
+.feature-nav a:hover{background:#eef4f7}
+button,.bible-open{background:#52758b}
+button:hover,.bible-open:hover{background:#365d75}
+.progress-track i{background:#6e9ab2}
+.progress-tile strong,.quiz-feedback strong,.quiz-best,.quiz-result>strong,.report-extra strong{color:#8db6ca}
+.daily-verse strong,.memory-reference,.plan-day-copy span,.plan-count,.plan-actions a,.daily-verse a,.topic-reference>b{color:#52758b}
+.count{background:#edf3f6;color:#365d75}
+.mobile-tabbar{display:none}
+@media(max-width:899px){
+  .page{padding-bottom:100px}
+  .feature-nav{display:none}
+  .mobile-tabbar{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:8px 7px max(9px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e2e7ea;box-shadow:0 -5px 22px rgba(30,50,65,.07);backdrop-filter:blur(14px)}
+  .mobile-tabbar a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;color:#657783;text-decoration:none}
+  .mobile-tabbar a span{display:grid;place-items:center;width:32px;height:25px;border-radius:9px;font-size:20px;line-height:1}
+  .mobile-tabbar a small{font-size:9px;font-weight:700;white-space:nowrap}
+  .mobile-tabbar a:active span,.mobile-tabbar a:hover span{background:#eaf1f5;color:#365d75}
+  .top{padding-top:12px}
+  .app-options{margin-top:4px}
+}
+@media(min-width:900px){.mobile-tabbar{display:none}}
