@@ -233,6 +233,14 @@ export default function Home() {
   const myTodayMissionIds = bestieDailyMissions.filter(mission => todayMissionUpdates.some(item => item.author_id === session?.user?.id && item.content.startsWith(todayMissionPrefix + mission.id + ":"))).map(mission => mission.id);
   const partnerTodayMissionIds = bestieDailyMissions.filter(mission => todayMissionUpdates.some(item => item.author_id !== session?.user?.id && item.content.startsWith(todayMissionPrefix + mission.id + ":"))).map(mission => mission.id);
   const duoDailyMissionComplete = myTodayMissionIds.length === 3 && partnerTodayMissionIds.length === 3;
+  const bestieWeekDateKeys = Array.from({length:7},(_,index)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-index));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");});
+  const bestieWeeklyMissionEntries = bestieUpdates.map(item=>{const match=item.content.match(/^BESTIE MISSION: (\\d{4}-\\d{2}-\\d{2}):([a-z]+):/);return match?{...item,missionDate:match[1],missionId:match[2]}:null;}).filter(item=>item && bestieWeekDateKeys.includes(item.missionDate));
+  const bestieBattleBoard = [
+    {id:session?.user?.id,name:bestieProfiles.find(item=>item.user_id===session?.user?.id)?.display_name || profileName || "You",avatar:bestieProfiles.find(item=>item.user_id===session?.user?.id)?.avatar || profileAvatar || "💜"},
+    {id:bestieConnection?.owner_id===session?.user?.id?bestieConnection?.partner_id:bestieConnection?.owner_id,name:bestieProfiles.find(item=>item.user_id!==session?.user?.id)?.display_name || "Bestie",avatar:bestieProfiles.find(item=>item.user_id!==session?.user?.id)?.avatar || "🌟"}
+  ].map(person=>{const posts=bestieWeeklyMissionEntries.filter(item=>item.author_id===person.id);return {...person,points:posts.length*5,missions:posts.length,activeDays:new Set(posts.map(item=>item.missionDate)).size};}).sort((a,b)=>b.points-a.points || b.activeDays-a.activeDays || a.name.localeCompare(b.name));
+  const bestieBattleLeader=bestieBattleBoard[0]?.points>bestieBattleBoard[1]?.points?bestieBattleBoard[0]:null;
+
   function prepareBestieMission(mission) {
     setBestieKind(mission.kind);
     setBestieMessage(todayMissionPrefix + mission.id + ":\\n" + mission.prompt);
@@ -914,6 +922,15 @@ export default function Home() {
             </div>
             <div className={duoDailyMissionComplete?"bestie-duo-reward unlocked":"bestie-duo-reward"}><span>💜</span><div><strong>{duoDailyMissionComplete?"DUO POWER UNLOCKED!":"Shared reward: Duo Power"}</strong><small>{duoDailyMissionComplete?"You both completed all three missions today. Celebrate your teamwork!":"Both of you complete all three missions to unlock today's shared reward."}</small></div></div>
             <small className="bestie-missions-note">Missions count when each person shares a matching update. Today's activity is based on the latest 50 shared posts.</small>
+          </div>
+
+          <div className="bestie-battle-board">
+            <div className="bestie-battle-heading"><div><span>🏅 WEEKLY SHOWDOWN</span><strong>Bestie Battle Board</strong><small>A friendly scoreboard for your daily mini missions.</small></div><b>7 DAYS</b></div>
+            <div className="bestie-battle-list">
+              {bestieBattleBoard.map((person,index)=><article key={person.id || index} className={person.id===session?.user?.id?"mine":""}><span className="bestie-battle-rank">{index===0?"👑":"✨"}</span><span className="bestie-battle-avatar">{person.avatar}</span><div className="bestie-battle-person"><strong>{person.name}{person.id===session?.user?.id?" (You)":""}</strong><small>{person.missions} missions · {person.activeDays} active days</small><i><em style={{width:Math.min(100,person.points/105*100)+"%"}}/></i></div><b>{person.points}<small>PTS</small></b></article>)}
+            </div>
+            <div className="bestie-battle-result">{bestieBattleLeader?<><span>🏆</span><div><strong>{bestieBattleLeader.name} is leading this week!</strong><small>Keep encouraging each other. There is still time to catch up.</small></div></>:<><span>🤝</span><div><strong>{bestieBattleBoard[0]?.points===0?"The scoreboard is waiting!":"It's a tie!"}</strong><small>{bestieBattleBoard[0]?.points===0?"Complete a mini mission to earn your first 5 points.":"You are sharing the lead. Keep going together!"}</small></div></>}</div>
+            <small className="bestie-battle-note">Each shared mini mission earns 5 points. Scores cover the last 7 days and use the latest 50 shared posts.</small>
           </div>
           <div className="bestie-challenge-card">
             <div className="bestie-challenge-top"><span>🏆</span><div><strong>7-Day Bible Reading Challenge</strong><small>Build a reading rhythm together, one day at a time.</small></div></div>
