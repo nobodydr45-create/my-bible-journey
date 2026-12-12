@@ -656,3 +656,27 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-battle-result small,.bestie-battle-note{font-size:9px;line-height:1.5;color:var(--muted,#999)}
 .bestie-battle-note{display:block;margin-top:10px}
 @media(max-width:380px){.bestie-battle-board{padding:13px}.bestie-battle-list article{grid-template-columns:17px 29px minmax(0,1fr) auto;gap:6px;padding:8px}.bestie-battle-avatar{width:29px;height:29px;font-size:18px}}
+
+
+/* Bestie mystery rewards */
+.bestie-mystery-box{margin:18px 0;padding:17px;border:1px solid rgba(238,190,125,.38);border-radius:21px;background:linear-gradient(145deg,rgba(238,190,125,.16),rgba(166,134,212,.12))}
+.bestie-mystery-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bestie-mystery-heading>div{display:grid;gap:5px}
+.bestie-mystery-heading>div>span{font-size:9px;font-weight:900;letter-spacing:1.4px;color:var(--accent,#9272c5)}
+.bestie-mystery-heading>div>strong{font-size:18px}
+.bestie-mystery-heading>div>small{font-size:10px;line-height:1.5;color:var(--muted,#999)}
+.bestie-mystery-heading>b{flex:none;padding:7px 9px;border-radius:99px;background:rgba(255,255,255,.65);font-size:9px}
+.bestie-mystery-progress{height:7px;margin:14px 0;border-radius:99px;background:rgba(140,130,160,.16);overflow:hidden}
+.bestie-mystery-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e8b66f,#a786d4)}
+.bestie-mystery-rewards{display:grid;gap:7px;margin:12px 0}
+.bestie-mystery-rewards>div{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid var(--line,rgba(150,140,170,.18));border-radius:13px;background:rgba(255,255,255,.45);opacity:.62}
+.bestie-mystery-rewards>div.ready,.bestie-mystery-rewards>div.opened{opacity:1;border-color:rgba(71,163,128,.3);background:rgba(71,163,128,.09)}
+.bestie-mystery-rewards>div>span{font-size:20px}
+.bestie-mystery-rewards>div>div{display:grid;gap:3px}
+.bestie-mystery-rewards strong{font-size:11px}
+.bestie-mystery-rewards small{font-size:9px;color:var(--muted,#999)}
+.bestie-mystery-rewards>div>b{font-size:9px}
+.bestie-mystery-box>button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent,#9272c5);color:white;font:inherit;font-size:11px;font-weight:800}
+.bestie-mystery-box>button:disabled{opacity:.55}
+.bestie-mystery-note{display:block;margin-top:10px;font-size:9px;line-height:1.5;color:var(--muted,#999)}
+@media(max-width:380px){.bestie-mystery-box{padding:13px}.bestie-mystery-heading{align-items:flex-start}.bestie-mystery-rewards>div{gap:6px;padding:8px}}
