@@ -150,6 +150,9 @@ export default function Home() {
   const [researchReferences, setResearchReferences] = useState("");
   const [researchFindings, setResearchFindings] = useState("");
   const [researchConclusion, setResearchConclusion] = useState("");
+  const [plannerTasks, setPlannerTasks] = useState([]);
+  const [plannerTaskText, setPlannerTaskText] = useState("");
+  const [plannerTaskDate, setPlannerTaskDate] = useState(() => new Date().toISOString().slice(0,10));
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -171,6 +174,8 @@ export default function Home() {
 
 
   useEffect(() => {
+    const savedPlanner = localStorage.getItem("bible-weekly-planner");
+    if (savedPlanner) { try { setPlannerTasks(JSON.parse(savedPlanner)); } catch { localStorage.removeItem("bible-weekly-planner"); } }
     const savedResearch = localStorage.getItem("bible-research-notes");
     if (savedResearch) { try { setResearchNotes(JSON.parse(savedResearch)); } catch { localStorage.removeItem("bible-research-notes"); } }
     const savedBookmarks = localStorage.getItem("bible-bookmarks");
@@ -472,7 +477,7 @@ export default function Home() {
       </nav>
 
       <section className="app-options" aria-label="App features">
-        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">18 tools</span></div>
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">19 tools</span></div>
         <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
           <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
@@ -480,6 +485,7 @@ export default function Home() {
           <a className="app-option" href="#calendar"><span className="option-icon violet">▦</span><strong>Activity calendar</strong><small>Review your spiritual activity.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#timer"><span className="option-icon mint">◷</span><strong>Study timer</strong><small>Set aside focused time for Bible study.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#research"><span className="option-icon violet">⌕</span><strong>Research notebook</strong><small>Save questions, findings and Bible references.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#planner"><span className="option-icon blue">▦</span><strong>Weekly study planner</strong><small>Schedule study activities and track your week.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
           <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
@@ -541,6 +547,28 @@ export default function Home() {
               </article>)}
         </div>
         <p className="bible-footnote">Your notes are saved on this device and added to your study history. When signed in, new notes are also backed up to your account.</p>
+      </section>
+
+      <section id="planner" className="panel weekly-planner">
+        <a className="tool-back" href="#home">← All tools</a>
+        <p className="eyebrow">MAKE A LITTLE SPACE EACH DAY</p>
+        <h2>Weekly study planner</h2>
+        <p className="muted">Choose what you want to study, set a day for it, and tick it off when you finish.</p>
+        <form className="planner-add" onSubmit={event=>{event.preventDefault();if(!plannerTaskText.trim())return;const next=[{id:crypto.randomUUID(),title:plannerTaskText.trim(),date:plannerTaskDate,done:false},...plannerTasks];setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));setPlannerTaskText("");}}>
+          <label>Study activity<input value={plannerTaskText} onChange={event=>setPlannerTaskText(event.target.value)} placeholder="e.g. Prepare Watchtower study" required /></label>
+          <label>Plan for<input type="date" value={plannerTaskDate} onChange={event=>setPlannerTaskDate(event.target.value)} required /></label>
+          <button type="submit">Add to my week</button>
+        </form>
+        <div className="planner-summary">
+          <div><strong>{plannerTasks.filter(task=>task.done).length}</strong><small>Completed</small></div>
+          <div><strong>{plannerTasks.filter(task=>!task.done).length}</strong><small>Still to do</small></div>
+          <div><strong>{plannerTasks.length ? Math.round(plannerTasks.filter(task=>task.done).length/plannerTasks.length*100) : 0}%</strong><small>Progress</small></div>
+        </div>
+        <div className="planner-progress"><span style={{width:(plannerTasks.length ? plannerTasks.filter(task=>task.done).length/plannerTasks.length*100 : 0)+"%"}} /></div>
+        <div className="planner-week">
+          {Array.from({length:7},(_,index)=>{const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);const day=new Date(monday);day.setDate(monday.getDate()+index);const key=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");const tasks=plannerTasks.filter(task=>task.date===key);return <section className="planner-day" key={key}><div className="planner-day-head"><div><small>{day.toLocaleDateString(undefined,{weekday:"long"})}</small><strong>{day.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</strong></div><span>{tasks.filter(task=>task.done).length}/{tasks.length}</span></div>{tasks.length===0?<p className="planner-empty">Nothing planned yet</p>:tasks.map(task=><div className={"planner-task"+(task.done?" completed":"")} key={task.id}><label><input type="checkbox" checked={task.done} onChange={event=>{const next=plannerTasks.map(item=>item.id===task.id?{...item,done:event.target.checked}:item);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}/><span>{task.title}</span></label><button type="button" className="secondary" aria-label={"Delete "+task.title} onClick={()=>{const next=plannerTasks.filter(item=>item.id!==task.id);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}>×</button></div>)}</section>;})}
+        </div>
+        <p className="bible-footnote">Your planner is saved on this device. Tasks scheduled outside the current week remain saved and will appear when their week comes around.</p>
       </section>
 
       <section id="timer" className="panel study-timer">
