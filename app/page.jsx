@@ -240,6 +240,26 @@ export default function Home() {
     {id:bestieConnection?.owner_id===session?.user?.id?bestieConnection?.partner_id:bestieConnection?.owner_id,name:bestieProfiles.find(item=>item.user_id!==session?.user?.id)?.display_name || "Bestie",avatar:bestieProfiles.find(item=>item.user_id!==session?.user?.id)?.avatar || "🌟"}
   ].map(person=>{const posts=bestieWeeklyMissionEntries.filter(item=>item.author_id===person.id);return {...person,points:posts.length*5,missions:posts.length,activeDays:new Set(posts.map(item=>item.missionDate)).size};}).sort((a,b)=>b.points-a.points || b.activeDays-a.activeDays || a.name.localeCompare(b.name));
   const bestieBattleLeader=bestieBattleBoard[0]?.points>bestieBattleBoard[1]?.points?bestieBattleBoard[0]:null;
+  const bestieMysteryRewards = [
+    {points:15,name:"Kindness Crown",icon:"👑",message:"Your duo unlocked the Kindness Crown! Each of you shares one thing you appreciate about the other."},
+    {points:30,name:"Reading Date Pick",icon:"📚",message:"Your duo unlocked a Reading Date Pick! Choose a Bible chapter to read and discuss together."},
+    {points:45,name:"Hype Letter",icon:"💌",message:"Your duo unlocked a Hype Letter! Send your bestie a thoughtful message of encouragement today."},
+    {points:60,name:"Faith Duo Badge",icon:"💜",message:"Your duo unlocked the Faith Duo Badge! Celebrate the spiritual progress you are making together."}
+  ];
+  const bestieMysteryTotalPoints=bestieBattleBoard.reduce((sum,person)=>sum+person.points,0);
+  const bestieMysteryBoxesEarned=Math.min(bestieMysteryRewards.length,Math.floor(bestieMysteryTotalPoints/15));
+  const bestieMysteryOpened=bestieUpdates.filter(item=>item.content.startsWith("BESTIE MYSTERY BOX OPENED:")).length;
+  const bestieMysteryNext=bestieMysteryRewards[bestieMysteryOpened];
+  const bestieMysteryCanOpen=bestieMysteryOpened<bestieMysteryBoxesEarned && Boolean(bestieMysteryNext);
+  function openBestieMysteryBox() {
+    if (!bestieMysteryCanOpen) return;
+    const reward=bestieMysteryNext;
+    setBestieKind("encouragement");
+    setBestieMessage("BESTIE MYSTERY BOX OPENED: "+todayBestieKey+":"+reward.name+"\\n\\n🎁 "+reward.message+"\\n\\nOur reaction: ____");
+    setBestieStatus("Surprise unlocked! Add your reaction, then share it with your bestie. 🎁");
+    document.querySelector(".bestie-compose")?.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
 
   function prepareBestieMission(mission) {
     setBestieKind(mission.kind);
@@ -931,6 +951,16 @@ export default function Home() {
             </div>
             <div className="bestie-battle-result">{bestieBattleLeader?<><span>🏆</span><div><strong>{bestieBattleLeader.name} is leading this week!</strong><small>Keep encouraging each other. There is still time to catch up.</small></div></>:<><span>🤝</span><div><strong>{bestieBattleBoard[0]?.points===0?"The scoreboard is waiting!":"It's a tie!"}</strong><small>{bestieBattleBoard[0]?.points===0?"Complete a mini mission to earn your first 5 points.":"You are sharing the lead. Keep going together!"}</small></div></>}</div>
             <small className="bestie-battle-note">Each shared mini mission earns 5 points. Scores cover the last 7 days and use the latest 50 shared posts.</small>
+          </div>
+
+          <div className="bestie-mystery-box">
+            <div className="bestie-mystery-heading"><div><span>🎁 SURPRISE DROP</span><strong>Bestie Mystery Box</strong><small>Earn surprise moments together as your mission points grow.</small></div><b>{bestieMysteryOpened}/{bestieMysteryBoxesEarned} OPENED</b></div>
+            <div className="bestie-mystery-progress"><i style={{width:Math.min(100,bestieMysteryTotalPoints/60*100)+"%"}} /></div>
+            <div className="bestie-mystery-rewards">
+              {bestieMysteryRewards.map((reward,index)=><div key={reward.name} className={index<bestieMysteryOpened?"opened":index<bestieMysteryBoxesEarned?"ready":""}><span>{index<bestieMysteryOpened?"✨":"🔒"}</span><div><strong>{reward.name}</strong><small>{reward.points} combined points</small></div><b>{index<bestieMysteryOpened?"Opened":index<bestieMysteryBoxesEarned?"Ready":"Locked"}</b></div>)}
+            </div>
+            <button type="button" onClick={openBestieMysteryBox} disabled={!bestieMysteryCanOpen || bestieBusy}>{bestieMysteryCanOpen?"🎁 Open your surprise":"Keep earning together"}</button>
+            <small className="bestie-mystery-note">Every 15 combined weekly mission points unlocks a box. Opening prepares a surprise post in your Bestie composer so you can add your reaction before sharing. Progress uses the latest 50 shared updates.</small>
           </div>
           <div className="bestie-challenge-card">
             <div className="bestie-challenge-top"><span>🏆</span><div><strong>7-Day Bible Reading Challenge</strong><small>Build a reading rhythm together, one day at a time.</small></div></div>
