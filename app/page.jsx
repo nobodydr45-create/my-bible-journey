@@ -766,6 +766,7 @@ export default function Home() {
           <a className="app-option" href="#research"><span className="option-icon violet">⌕</span><strong>Research notebook</strong><small>Save questions, findings and Bible references.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#planner"><span className="option-icon blue">▦</span><strong>Weekly study planner</strong><small>Schedule study activities and track your week.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#bestie"><span className="option-icon violet">♡</span><strong>Bestie Connect</strong><small>Share goals, Bible plans and encouragement privately.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#groups"><span className="option-icon blue">👥</span><strong>Group Connect</strong><small>Create a Bible study circle and share with multiple friends.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
           <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
