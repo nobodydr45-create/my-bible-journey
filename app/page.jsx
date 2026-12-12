@@ -195,6 +195,43 @@ export default function Home() {
         )}
       </section>
 
+
+      <section className="panel bible-library">
+        <p className="eyebrow">NEW WORLD TRANSLATION</p><h2>Bible library</h2>
+        <p className="muted bible-intro">Browse all 66 books and chapters. The Bible text opens on the official JW.ORG online Bible.</p>
+        <div className="bible-picker">
+          <label>Bible book<select value={selectedBook} onChange={e=>{setSelectedBook(e.target.value);setSelectedChapter("1");}}>
+            <optgroup label="Hebrew-Aramaic Scriptures">{BIBLE_BOOKS.slice(0,39).map(b=><option key={b[0]} value={b[0]}>{b[0]}</option>)}</optgroup>
+            <optgroup label="Christian Greek Scriptures">{BIBLE_BOOKS.slice(39).map(b=><option key={b[0]} value={b[0]}>{b[0]}</option>)}</optgroup>
+          </select></label>
+          <label>Chapter<select value={selectedChapter} onChange={e=>setSelectedChapter(e.target.value)}>{Array.from({length:BIBLE_BOOKS.find(b=>b[0]===selectedBook)[2]},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+        </div>
+        <a className="bible-open" href={`https://www.jw.org/en/library/bible/study-bible/books/${BIBLE_BOOKS.find(b=>b[0]===selectedBook)[1]}/${selectedChapter}/`} target="_blank" rel="noreferrer">Read {selectedBook} {selectedChapter} on JW.ORG ↗</a>
+        <div className="reading-progress"><div><strong>Reading progress</strong><span>{readChapters.length} chapters marked read</span></div><button type="button" className="secondary" onClick={()=>{const key=selectedBook+" "+selectedChapter;const next=readChapters.includes(key)?readChapters.filter(x=>x!==key):[...readChapters,key];setReadChapters(next);localStorage.setItem("bible-read-chapters",JSON.stringify(next));}}>{readChapters.includes(selectedBook+" "+selectedChapter)?"✓ Read":"Mark chapter read"}</button></div>
+      </section>
+      <section className="panel">
+        <p className="eyebrow">SAVE A SCRIPTURE</p><h2>My bookmarks</h2>
+        <form className="study-form" onSubmit={e=>{e.preventDefault();const item={id:crypto.randomUUID(),reference:selectedBook+" "+selectedChapter,note:bookmarkNote.trim()};const next=[item,...bookmarks];setBookmarks(next);localStorage.setItem("bible-bookmarks",JSON.stringify(next));setBookmarkNote("");}}>
+          <p className="muted">Save the selected chapter with a personal reminder.</p>
+          <label>Bookmark note<input value={bookmarkNote} onChange={e=>setBookmarkNote(e.target.value)} placeholder="Why is this scripture important to you?" /></label>
+          <button type="submit">Bookmark {selectedBook} {selectedChapter}</button>
+        </form>
+        {bookmarks.length? <div className="saved-list">{bookmarks.map(item=><article className="saved-item" key={item.id}><div><strong>{item.reference}</strong>{item.note&&<p>{item.note}</p>}</div><button className="delete" onClick={()=>{const next=bookmarks.filter(x=>x.id!==item.id);setBookmarks(next);localStorage.setItem("bible-bookmarks",JSON.stringify(next));}}>Remove</button></article>)}</div>:<p className="muted empty-small">Your saved scriptures will appear here.</p>}
+        <p className="bible-footnote">Bookmarks are currently saved on this device.</p>
+      </section>
+      <section className="panel">
+        <p className="eyebrow">MEETING PREPARATION</p><h2>Watchtower & meeting notes</h2>
+        <form className="study-form" onSubmit={e=>{e.preventDefault();if(!meetingTitle.trim())return;const item={id:crypto.randomUUID(),date:meetingDate,title:meetingTitle.trim(),scripture:meetingScripture.trim(),notes:meetingNotes.trim()};const next=[item,...meetingRecords];setMeetingRecords(next);localStorage.setItem("bible-meeting-prep",JSON.stringify(next));setMeetingTitle("");setMeetingScripture("");setMeetingNotes("");}}>
+          <label>Meeting / study date<input type="date" value={meetingDate} onChange={e=>setMeetingDate(e.target.value)} required /></label>
+          <label>Study article or meeting topic<input value={meetingTitle} onChange={e=>setMeetingTitle(e.target.value)} placeholder="e.g. Watchtower Study, paragraph 5" required /></label>
+          <label>Key scripture<input value={meetingScripture} onChange={e=>setMeetingScripture(e.target.value)} placeholder="e.g. Psalm 37:10, 11" /></label>
+          <label>My answer and notes<textarea rows={4} value={meetingNotes} onChange={e=>setMeetingNotes(e.target.value)} placeholder="Write your answer, lesson, or comment..." /></label>
+          <button type="submit">Save meeting preparation</button>
+        </form>
+        {meetingRecords.length>0&&<div className="saved-list">{meetingRecords.map(item=><article className="saved-item" key={item.id}><div><small>{item.date}</small><strong>{item.title}</strong>{item.scripture&&<p>{item.scripture}</p>}{item.notes&&<p>{item.notes}</p>}</div><button className="delete" onClick={()=>{const next=meetingRecords.filter(x=>x.id!==item.id);setMeetingRecords(next);localStorage.setItem("bible-meeting-prep",JSON.stringify(next));}}>Remove</button></article>)}</div>}
+        <p className="bible-footnote">Meeting preparation notes are currently saved on this device.</p>
+      </section>
+
       <section className="panel">
         <p className="eyebrow">STUDY JOURNAL</p>
         <h2>Add a study session</h2>
