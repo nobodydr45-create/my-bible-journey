@@ -388,3 +388,26 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-weekly-goal{padding:12px 0;border-top:1px solid var(--line,rgba(150,140,170,.2))}
 .bestie-weekly-goal small{color:var(--muted,#999);font-size:11px}
 .bestie-weekly-goal p{white-space:pre-wrap;line-height:1.55;font-size:13px;margin:6px 0 0}
+
+/* Bestie weekly activity calendar */
+.bestie-calendar-card{margin:18px 0;padding:18px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:20px;background:var(--surface-soft,rgba(130,120,150,.06))}
+.bestie-calendar-card .section-head{align-items:center}
+.bestie-calendar-card .section-head h3{margin:0}
+.bestie-calendar-intro{margin:10px 0 17px;color:var(--muted,#999);font-size:12px;line-height:1.6}
+.bestie-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bestie-calendar-day{display:grid;justify-items:center;gap:7px;min-width:0;padding:11px 3px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:13px;background:rgba(255,255,255,.55)}
+.bestie-calendar-day>small{font-size:9px;color:var(--muted,#999);font-weight:700}
+.bestie-calendar-day>strong{font-size:17px}
+.bestie-calendar-dots{display:flex;gap:4px;min-height:8px}
+.bestie-calendar-dots i,.bestie-calendar-legend i{display:block;width:7px;height:7px;border-radius:50%;background:#d9dce1}
+.bestie-calendar-dots i.you.active,.bestie-calendar-legend i.you{background:#6c9fbe}
+.bestie-calendar-dots i.partner.active,.bestie-calendar-legend i.partner{background:#a786d4}
+.bestie-calendar-day>span{font-size:8px;color:var(--muted,#999);white-space:nowrap}
+.bestie-calendar-legend{display:flex;flex-wrap:wrap;gap:14px;margin:13px 0}
+.bestie-calendar-legend span{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted,#999)}
+.bestie-calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.bestie-calendar-summary>div{display:grid;gap:3px;padding:11px 6px;border-radius:12px;background:rgba(140,130,160,.09);text-align:center}
+.bestie-calendar-summary strong{font-size:20px}
+.bestie-calendar-summary small{font-size:9px;color:var(--muted,#999)}
+.bestie-calendar-note{display:block;margin-top:12px;color:var(--muted,#999);font-size:9px;line-height:1.5}
+@media(max-width:390px){.bestie-calendar-grid{gap:3px}.bestie-calendar-day{padding:9px 1px}.bestie-calendar-day>strong{font-size:15px}.bestie-calendar-day>span{font-size:7px}}
