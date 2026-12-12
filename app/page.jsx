@@ -139,6 +139,23 @@ export default function Home() {
   const [characterSearch, setCharacterSearch] = useState("");
   const [selectedCharacter, setSelectedCharacter] = useState("Abraham");
   const [selectedReportMonth, setSelectedReportMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [timerDuration, setTimerDuration] = useState(20 * 60);
+  const [timerSeconds, setTimerSeconds] = useState(20 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerComplete, setTimerComplete] = useState(false);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = setInterval(() => setTimerSeconds(value => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(interval);
+  }, [timerRunning]);
+
+  useEffect(() => {
+    if (timerSeconds === 0 && timerRunning) {
+      setTimerRunning(false);
+      setTimerComplete(true);
+    }
+  }, [timerSeconds, timerRunning]);
 
 
 
@@ -446,12 +463,13 @@ export default function Home() {
       </nav>
 
       <section className="app-options" aria-label="App features">
-        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">16 tools</span></div>
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">17 tools</span></div>
         <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
           <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#plan"><span className="option-icon blue">▤</span><strong>Reading plan</strong><small>Follow your seven-day Bible plan.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#calendar"><span className="option-icon violet">▦</span><strong>Activity calendar</strong><small>Review your spiritual activity.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#timer"><span className="option-icon mint">◷</span><strong>Study timer</strong><small>Set aside focused time for Bible study.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
           <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
@@ -469,6 +487,26 @@ export default function Home() {
           <a className="app-option" href="#history"><span className="option-icon violet">▧</span><strong>Study history</strong><small>Return to your saved study sessions.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
         <div className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></div>
+      </section>
+
+      <section id="timer" className="panel study-timer">
+        <a className="tool-back" href="#home">← All tools</a>
+        <p className="eyebrow">MAKE ROOM FOR THE WORD</p>
+        <h2>Focused Bible study</h2>
+        <p className="muted">Choose a time, put distractions aside, and give your study session your full attention.</p>
+        <div className="timer-face" role="timer" aria-live="off">
+          <strong>{String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:{String(timerSeconds % 60).padStart(2, "0")}</strong>
+          <span>{timerComplete ? "Session complete" : timerRunning ? "Stay focused" : "Ready when you are"}</span>
+        </div>
+        <div className="timer-presets" aria-label="Study time presets">
+          {[10,20,30,45].map(minutes => <button type="button" key={minutes} className={timerDuration === minutes * 60 ? "timer-preset active" : "timer-preset"} disabled={timerRunning} onClick={() => {setTimerDuration(minutes * 60);setTimerSeconds(minutes * 60);setTimerComplete(false);}}>{minutes} min</button>)}
+        </div>
+        <div className="timer-actions">
+          <button type="button" onClick={() => {if(timerSeconds === 0){setTimerSeconds(timerDuration);setTimerComplete(false);}setTimerRunning(value => !value);}}>{timerRunning ? "Pause" : timerSeconds === 0 ? "Start again" : "Start study"}</button>
+          <button type="button" className="secondary" onClick={() => {setTimerRunning(false);setTimerSeconds(timerDuration);setTimerComplete(false);}}>Reset</button>
+        </div>
+        {timerComplete && <p className="timer-finish" role="status">Well done. Take a moment to note one thing you learned from your study.</p>}
+        <p className="bible-footnote">The timer runs on this device. You can pause or reset it at any time.</p>
       </section>
 
       <section id="account" className="panel auth">
