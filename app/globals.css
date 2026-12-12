@@ -38,3 +38,15 @@
 .insight-latest strong{font-size:1.05rem}
 .insight-latest span{font-size:.85rem;color:var(--muted,#9ca3af)}
 @media(min-width:640px){.insights-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Scripture cross-reference finder */
+.cross-reference-explorer{overflow:hidden}
+.cross-reference-explorer label{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-weight:600}
+.cross-reference-explorer select,.cross-reference-explorer input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.15));background:var(--surface-soft,rgba(255,255,255,.04));color:inherit;font:inherit}
+.cross-reference-results{margin-top:14px}
+.cross-reference-list{display:grid;gap:9px}
+.cross-reference-list .topic-reference{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;text-decoration:none;color:inherit;background:var(--surface-soft,rgba(255,255,255,.025))}
+.cross-reference-list .topic-reference span{display:flex;flex-direction:column;gap:4px}
+.cross-reference-list .topic-reference small{color:var(--muted,#9ca3af)}
+.cross-reference-list .topic-reference b{font-size:1.15rem}
