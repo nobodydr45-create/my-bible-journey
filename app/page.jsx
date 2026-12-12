@@ -51,7 +51,9 @@ export default function Home() {
         }));
         const local = JSON.parse(localStorage.getItem("bible-study-entries") || "[]");
         const cloudIds = new Set(cloudEntries.map(entry => entry.id));
-        const pendingLocal = local.filter(entry => !cloudIds.has(entry.id));
+        const pendingLocal = local.filter(entry => !cloudIds.has(entry.id)).map(entry => ({
+          ...entry, id: crypto.randomUUID()
+        }));
         if (pendingLocal.length) {
           const { error: uploadError } = await supabase.from("study_entries").insert(
             pendingLocal.map(entry => ({
