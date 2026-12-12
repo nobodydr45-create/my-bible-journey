@@ -52,6 +52,18 @@ const QUIZ_QUESTIONS = [
 {level:"Advanced",q:"At which river was Jesus baptized?",a:["Euphrates","Nile","Jordan","Tigris"],correct:2,why:"Jesus was baptized in the Jordan River (Matthew 3:13-17)."}
 ];
 
+
+const BIBLE_TOPICS = [
+  {name:"Anxiety and peace",intro:"Passages that can help when worries feel heavy.",refs:[["Philippians 4:6, 7","Philippians",4],["Psalm 94:19","Psalms",94],["Matthew 6:25-34","Matthew",6],["1 Peter 5:7","1 Peter",5]]},
+  {name:"Faith and trust",intro:"Build confidence in Jehovah and his promises.",refs:[["Proverbs 3:5, 6","Proverbs",3],["Hebrews 11:1-6","Hebrews",11],["Psalm 37:3-5","Psalms",37],["Isaiah 26:3, 4","Isaiah",26]]},
+  {name:"Love",intro:"Explore love for Jehovah and for other people.",refs:[["Matthew 22:37-39","Matthew",22],["1 Corinthians 13:4-8","1 Corinthians",13],["John 13:34, 35","John",13],["1 John 4:7-12","1 John",4]]},
+  {name:"Wisdom and decisions",intro:"Find principles to guide everyday choices.",refs:[["James 1:5","James",1],["Proverbs 2:1-6","Proverbs",2],["Proverbs 15:22","Proverbs",15],["Psalm 119:105","Psalms",119]]},
+  {name:"Hope for the future",intro:"Reflect on the Bible's promises for a better future.",refs:[["Revelation 21:3, 4","Revelation",21],["Isaiah 65:21-25","Isaiah",65],["John 5:28, 29","John",5],["Psalm 37:10, 11","Psalms",37]]},
+  {name:"Forgiveness and mercy",intro:"Learn about Jehovah's mercy and the value of forgiving.",refs:[["Psalm 103:8-14","Psalms",103],["Ephesians 4:31, 32","Ephesians",4],["Luke 15:11-24","Luke",15],["Colossians 3:13","Colossians",3]]},
+  {name:"Courage during difficulties",intro:"Find strength to keep going when life is difficult.",refs:[["Isaiah 41:10","Isaiah",41],["Joshua 1:9","Joshua",1],["Psalm 27:1","Psalms",27],["2 Corinthians 4:8, 9","2 Corinthians",4]]},
+  {name:"Family and friendship",intro:"Bible principles for strong, kind relationships.",refs:[["Ephesians 5:33","Ephesians",5],["Ephesians 6:1-4","Ephesians",6],["Proverbs 17:17","Proverbs",17],["Colossians 3:12-14","Colossians",3]]}
+];
+
 export default function Home() {
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState("");
@@ -96,6 +108,7 @@ export default function Home() {
   const [assistantPassage, setAssistantPassage] = useState("");
   const [assistantFocus, setAssistantFocus] = useState("Understand the passage");
   const [assistantReady, setAssistantReady] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState("Anxiety and peace");
 
 
 
@@ -445,6 +458,19 @@ export default function Home() {
           <label>Answer / back of card<textarea rows={2} value={newCardAnswer} onChange={e=>setNewCardAnswer(e.target.value)} placeholder="Write the answer in your own words..." /></label>
           <button type="submit" disabled={!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim()}>Add memory card</button>
         </form>
+      </section>
+
+      <section className="panel topic-explorer">
+        <p className="eyebrow">FIND SCRIPTURES BY SUBJECT</p>
+        <h2>Bible topic explorer</h2>
+        <p className="muted plan-intro">Choose a subject to find helpful Bible passages. Open each reference in the online Bible and read the surrounding verses for context.</p>
+        <label className="topic-select-label">Choose a topic
+          <select value={selectedTopic} onChange={e=>setSelectedTopic(e.target.value)}>{BIBLE_TOPICS.map(topic=><option key={topic.name} value={topic.name}>{topic.name}</option>)}</select>
+        </label>
+        {BIBLE_TOPICS.filter(topic=>topic.name===selectedTopic).map(topic=><div className="topic-results" key={topic.name}>
+          <p className="topic-intro">{topic.intro}</p>
+          {topic.refs.map(([reference,book,chapter])=>{const slug=BIBLE_BOOKS.find(item=>item[0]===book)?.[1];return <a className="topic-reference" key={reference} href={`https://www.jw.org/en/library/bible/study-bible/books/${slug}/${chapter}/`} target="_blank" rel="noreferrer"><span><strong>{reference}</strong><small>Read in the online Bible</small></span><b>↗</b></a>;})}
+        </div>)}
       </section>
 
       <section className="panel study-assistant">
