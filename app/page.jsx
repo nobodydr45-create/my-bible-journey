@@ -321,7 +321,7 @@ export default function Home() {
       setActiveGroupId(chosen);
     })();
     return () => { active = false; };
-  }, [session]);
+  }, [session, activeGroupId]);
 
   useEffect(() => {
     if (!session || !supabase || !activeGroupId) { setGroupMembers([]); setGroupUpdates([]); return; }
