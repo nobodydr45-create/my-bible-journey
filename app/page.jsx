@@ -162,6 +162,14 @@ export default function Home() {
   const [bestieFilter, setBestieFilter] = useState("all");
   const [bestieStatus, setBestieStatus] = useState("");
   const [bestieBusy, setBestieBusy] = useState(false);
+  const [bestieChatMessages, setBestieChatMessages] = useState([]);
+  const [bestieChatDraft, setBestieChatDraft] = useState("");
+  const [bestieChatSending, setBestieChatSending] = useState(false);
+  const [bestieChatStatus, setBestieChatStatus] = useState("");
+  const [bestiePartnerOnline, setBestiePartnerOnline] = useState(false);
+  const [bestieMemoryDraft, setBestieMemoryDraft] = useState("");
+  const [bestieMemoryType, setBestieMemoryType] = useState("Favourite moment");
+  const [bestieMemorySaving, setBestieMemorySaving] = useState(false);
   const [bestieProfiles, setBestieProfiles] = useState([]);
   const [profileName, setProfileName] = useState("");
   const [profileAvatar, setProfileAvatar] = useState("💜");
@@ -234,6 +242,7 @@ export default function Home() {
   const partnerTodayMissionIds = bestieDailyMissions.filter(mission => todayMissionUpdates.some(item => item.author_id !== session?.user?.id && item.content.startsWith(todayMissionPrefix + mission.id + ":"))).map(mission => mission.id);
   const duoDailyMissionComplete = myTodayMissionIds.length === 3 && partnerTodayMissionIds.length === 3;
   const bestieWeekDateKeys = Array.from({length:7},(_,index)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-index));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");});
+  const bestieMemoryEntries = bestieUpdates.filter(item => item.content.startsWith("MEMORY VAULT:"));
   const bestieWeeklyMissionEntries = bestieUpdates.map(item=>{const match=item.content.match(/^BESTIE MISSION: (\\d{4}-\\d{2}-\\d{2}):([a-z]+):/);return match?{...item,missionDate:match[1],missionId:match[2]}:null;}).filter(item=>item && bestieWeekDateKeys.includes(item.missionDate));
   const bestieBattleBoard = [
     {id:session?.user?.id,name:bestieProfiles.find(item=>item.user_id===session?.user?.id)?.display_name || profileName || "You",avatar:bestieProfiles.find(item=>item.user_id===session?.user?.id)?.avatar || profileAvatar || "💜"},
@@ -349,6 +358,49 @@ export default function Home() {
     })();
     return () => { active = false; };
   }, [session]);
+
+
+  useEffect(() => {
+    if (!session || !supabase || bestieConnection?.status !== "connected") {
+      setBestieChatMessages([]);
+      setBestiePartnerOnline(false);
+      return;
+    }
+    let active = true;
+    const partnerId = bestieConnection.owner_id === session.user.id ? bestieConnection.partner_id : bestieConnection.owner_id;
+    (async () => {
+      const { data, error } = await supabase.from("bestie_chat_messages")
+        .select("id, connection_id, sender_id, message, created_at")
+        .eq("connection_id", bestieConnection.id)
+        .order("created_at", { ascending: false }).limit(100);
+      if (!active) return;
+      if (!error) setBestieChatMessages((data || []).reverse());
+      else setBestieChatStatus("Chat setup needs attention. Refresh or check the Bestie chat database setup.");
+    })();
+    const channel = supabase.channel("bestie-live-" + bestieConnection.id, {
+      config: { presence: { key: session.user.id } }
+    })
+      .on("postgres_changes", {
+        event: "INSERT", schema: "public", table: "bestie_chat_messages",
+        filter: "connection_id=eq." + bestieConnection.id
+      }, payload => {
+        if (!active) return;
+        setBestieChatMessages(current => current.some(item => item.id === payload.new.id) ? current : [...current, payload.new].slice(-100));
+      })
+      .on("presence", { event: "sync" }, () => {
+        if (!active) return;
+        const presence = channel.presenceState();
+        const onlineUsers = Object.values(presence).flat().map(item => item.user_id);
+        setBestiePartnerOnline(onlineUsers.includes(partnerId));
+      })
+      .subscribe(async status => {
+        if (status === "SUBSCRIBED") await channel.track({ user_id: session.user.id, online_at: new Date().toISOString() });
+      });
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [session, bestieConnection?.id, bestieConnection?.status]);
 
   useEffect(() => {
     if (!session || !supabase || bestieConnection?.status !== "connected") {
@@ -754,6 +806,43 @@ export default function Home() {
     setBestieBusy(false);
   }
 
+
+  async function sendBestieChat(event) {
+    event.preventDefault();
+    const message = bestieChatDraft.trim();
+    if (!message || !session || !bestieConnection || !supabase || bestieChatSending) return;
+    setBestieChatSending(true);
+    setBestieChatStatus("");
+    const { data, error } = await supabase.from("bestie_chat_messages").insert({
+      connection_id: bestieConnection.id, sender_id: session.user.id, message
+    }).select("id, connection_id, sender_id, message, created_at").single();
+    if (error) setBestieChatStatus("Message didn't send. Please try again.");
+    else {
+      setBestieChatMessages(current => current.some(item => item.id === data.id) ? current : [...current, data].slice(-100));
+      setBestieChatDraft("");
+    }
+    setBestieChatSending(false);
+  }
+
+  async function saveBestieMemory(event) {
+    event.preventDefault();
+    const memory = bestieMemoryDraft.trim();
+    if (!memory || !session || !bestieConnection || !supabase || bestieMemorySaving) return;
+    setBestieMemorySaving(true);
+    const dateKey = new Date().toLocaleDateString();
+    const content = "MEMORY VAULT: " + dateKey + " | " + bestieMemoryType + " | " + memory;
+    const { data, error } = await supabase.from("bestie_shared_updates").insert({
+      connection_id: bestieConnection.id, author_id: session.user.id, update_type: "shared_goal", content
+    }).select("id, author_id, update_type, content, created_at").single();
+    if (error) setBestieStatus("Couldn't save that memory. Please try again.");
+    else {
+      setBestieUpdates(current => [data, ...current].slice(0,50));
+      setBestieMemoryDraft("");
+      setBestieStatus("Memory saved to your shared vault. 💜");
+    }
+    setBestieMemorySaving(false);
+  }
+
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
     setSession(null);
@@ -928,6 +1017,37 @@ export default function Home() {
               <button type="submit" disabled={bestieBusy || !profileName.trim()}>{bestieBusy?"Saving...":"Save my profile"}</button>
             </form>
           </div>
+
+          <div className="bestie-live-chat">
+            <div className="bestie-chat-heading"><div><span>💬 YOUR PRIVATE CHAT</span><strong>Bestie Live Chat</strong><small>Talk in real time, share little updates and stay connected.</small></div><b className={bestiePartnerOnline?"online":""}><i />{bestiePartnerOnline?"Online":"Offline"}</b></div>
+            <div className="bestie-chat-window" aria-live="polite">
+              {bestieChatMessages.length ? bestieChatMessages.map(item => {
+                const mine = item.sender_id === session.user.id;
+                const sender = bestieProfiles.find(profile => profile.user_id === item.sender_id);
+                return <article key={item.id} className={mine?"mine":""}><span>{mine?(bestieProfiles.find(profile=>profile.user_id===session.user.id)?.avatar || profileAvatar):(sender?.avatar || "🌟")}</span><div><small>{mine?"You":(sender?.display_name || "Bestie")} · {new Date(item.created_at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small><p>{item.message}</p></div></article>;
+              }) : <div className="bestie-chat-empty"><span>🫶</span><strong>Your chat starts here</strong><small>Send your bestie the first message.</small></div>}
+            </div>
+            <form className="bestie-chat-compose" onSubmit={sendBestieChat}>
+              <textarea rows="2" maxLength={2000} value={bestieChatDraft} onChange={event=>setBestieChatDraft(event.target.value)} placeholder="Message your bestie..." required />
+              <button type="submit" disabled={bestieChatSending || !bestieChatDraft.trim()}>{bestieChatSending?"Sending...":"Send ↗"}</button>
+            </form>
+            {bestieChatStatus && <small className="bestie-chat-status">{bestieChatStatus}</small>}
+            <small className="bestie-chat-footnote">Live chat works while both of you are online. Messages are saved privately between your two connected accounts.</small>
+          </div>
+
+          <div className="bestie-memory-vault">
+            <div className="bestie-memory-heading"><div><span>🫙 THE GOOD STUFF</span><strong>Bestie Memory Vault</strong><small>Keep the moments, milestones and messages you never want to lose.</small></div><b>{bestieMemoryEntries.length} SAVED</b></div>
+            <form onSubmit={saveBestieMemory}>
+              <label>Memory type<select value={bestieMemoryType} onChange={event=>setBestieMemoryType(event.target.value)}><option>Favourite moment</option><option>Funny memory</option><option>Spiritual milestone</option><option>Special message</option></select></label>
+              <label>Save a memory<textarea rows="2" maxLength={1500} value={bestieMemoryDraft} onChange={event=>setBestieMemoryDraft(event.target.value)} placeholder="Remember when we... or a moment that meant a lot..." required /></label>
+              <button type="submit" disabled={bestieMemorySaving || !bestieMemoryDraft.trim()}>{bestieMemorySaving?"Saving...":"Save to our vault 💜"}</button>
+            </form>
+            <div className="bestie-memory-list">
+              {bestieMemoryEntries.length ? bestieMemoryEntries.slice(0,8).map(item=><article key={item.id}><span>{item.content.includes("| Funny memory |")?"😂":item.content.includes("| Spiritual milestone |")?"📖":item.content.includes("| Special message |")?"💌":"✨"}</span><div><small>{item.content.replace(/^MEMORY VAULT:\s*/,"").split(" | ").slice(0,2).join(" · ")}</small><p>{item.content.split(" | ").slice(2).join(" | ")}</p><b>{bestieProfiles.find(profile=>profile.user_id===item.author_id)?.display_name || (item.author_id===session.user.id?"You":"Bestie")}</b></div></article>) : <div className="bestie-memory-empty">Your shared memory shelf is waiting for its first moment. ✨</div>}
+            </div>
+            <small className="bestie-memory-footnote">Memories are saved in your private Bestie shared space and are visible to both connected accounts.</small>
+          </div>
+
           <div className="bestie-daily-missions">
             <div className="bestie-missions-heading"><div><span>⚡ DAILY DUO QUEST</span><strong>Bestie mini missions</strong><small>Three tiny ways to grow spiritually and show up for each other.</small></div><b>{myTodayMissionIds.length + partnerTodayMissionIds.length}/6</b></div>
             <div className="bestie-mission-score">
