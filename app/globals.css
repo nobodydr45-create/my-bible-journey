@@ -627,3 +627,32 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-duo-reward small,.bestie-missions-note{font-size:9px;line-height:1.5;color:var(--muted,#999)}
 .bestie-missions-note{display:block;margin-top:10px}
 @media(max-width:380px){.bestie-daily-missions{padding:13px}.bestie-mission-list article{grid-template-columns:27px minmax(0,1fr);gap:6px}.bestie-mission-list article button{grid-column:2;justify-self:start}}
+
+
+/* Bestie weekly battle board */
+.bestie-battle-board{margin:18px 0;padding:17px;border:1px solid rgba(166,134,212,.28);border-radius:21px;background:linear-gradient(145deg,rgba(166,134,212,.12),rgba(238,190,125,.10))}
+.bestie-battle-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.bestie-battle-heading>div{display:grid;gap:5px}
+.bestie-battle-heading>div>span{font-size:9px;font-weight:900;letter-spacing:1.4px;color:var(--accent,#9272c5)}
+.bestie-battle-heading>div>strong{font-size:18px}
+.bestie-battle-heading>div>small{font-size:10px;color:var(--muted,#999);line-height:1.5}
+.bestie-battle-heading>b{padding:7px 9px;border-radius:99px;background:rgba(255,255,255,.65);font-size:9px;white-space:nowrap}
+.bestie-battle-list{display:grid;gap:8px}
+.bestie-battle-list article{display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid var(--line,rgba(150,140,170,.18));border-radius:13px;background:rgba(255,255,255,.5)}
+.bestie-battle-list article.mine{border-color:rgba(108,159,190,.5);background:rgba(108,159,190,.11)}
+.bestie-battle-rank{text-align:center;font-size:17px}
+.bestie-battle-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(166,134,212,.15);font-size:20px}
+.bestie-battle-person{display:grid;gap:4px;min-width:0}
+.bestie-battle-person strong{font-size:11px;overflow-wrap:anywhere}
+.bestie-battle-person small{font-size:9px;color:var(--muted,#999)}
+.bestie-battle-person i{display:block;height:5px;overflow:hidden;border-radius:99px;background:rgba(140,130,160,.16)}
+.bestie-battle-person em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6c9fbe,#a786d4)}
+.bestie-battle-list article>b{display:grid;justify-items:center;font-size:18px}
+.bestie-battle-list article>b small{font-size:7px;letter-spacing:.8px;color:var(--muted,#999)}
+.bestie-battle-result{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:13px;background:rgba(255,255,255,.58)}
+.bestie-battle-result>span{font-size:24px}
+.bestie-battle-result>div{display:grid;gap:3px}
+.bestie-battle-result strong{font-size:11px}
+.bestie-battle-result small,.bestie-battle-note{font-size:9px;line-height:1.5;color:var(--muted,#999)}
+.bestie-battle-note{display:block;margin-top:10px}
+@media(max-width:380px){.bestie-battle-board{padding:13px}.bestie-battle-list article{grid-template-columns:17px 29px minmax(0,1fr) auto;gap:6px;padding:8px}.bestie-battle-avatar{width:29px;height:29px;font-size:18px}}
