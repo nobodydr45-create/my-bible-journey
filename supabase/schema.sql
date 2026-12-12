@@ -34,3 +34,8 @@ on public.study_entries for update
 to authenticated
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
+
+-- Allow signed-in users to use the table; row-level security still
+-- restricts every operation to rows owned by the current user.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.study_entries to authenticated;
