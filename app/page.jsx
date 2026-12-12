@@ -166,6 +166,11 @@ export default function Home() {
   const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
   const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
+  const bestieChallengeEntries = bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle));
+  const myChallengeDays = session ? bestieChallengeEntries.filter(item => item.author_id === session.user.id).length : 0;
+  const partnerChallengeDays = session ? bestieChallengeEntries.filter(item => item.author_id !== session.user.id).length : 0;
+  const recentChallengeDays = [...new Set(bestieChallengeEntries.map(item => new Date(item.created_at).toLocaleDateString()))].length;
+  const weeklySharedGoals = bestieUpdates.filter(item => item.update_type === "shared_goal" && !item.content.startsWith("CHALLENGE: ")).slice(0,3);
   async function shareBestieChallenge() {
     if (!bestieConnection || !session || !supabase) return;
     setBestieBusy(true); setBestieStatus("");
@@ -619,7 +624,25 @@ export default function Home() {
               <small className="challenge-reading">Next reading: {bestieChallengePlan[Math.min(bestieChallengeCheckins,6)]}</small>
             </> : <><p>Read Genesis 1, Psalm 19, Proverbs 3, Matthew 5–6, Luke 15 and John 17 across seven days. Share a lesson after each reading.</p><button type="button" onClick={shareBestieChallenge} disabled={bestieBusy}>Start challenge together ✨</button></>}
           </div>
-          <div className="bestie-starters">
+          <div className="bestie-achievements">
+            <div className="section-head"><div><p className="eyebrow">YOUR TEAM STATS</p><h3>Bestie achievements ✨</h3></div><span className="count">🏅</span></div>
+            <div className="bestie-score-grid">
+              <div><strong>{myChallengeDays}</strong><small>Your check-ins</small></div>
+              <div><strong>{partnerChallengeDays}</strong><small>Bestie's check-ins</small></div>
+              <div><strong>{Math.min(recentChallengeDays,7)}</strong><small>Active reading days</small></div>
+            </div>
+            <div className="bestie-badges">
+              <span className={myChallengeDays>0?"earned":""}>🌱 First step</span>
+              <span className={myChallengeDays>=3?"earned":""}>🔥 3 check-ins</span>
+              <span className={myChallengeDays>=7?"earned":""}>🏆 7-day reader</span>
+              <span className={bestieChallengeCheckins>=7?"earned":""}>💜 Team finish</span>
+            </div>
+          </div>
+          <div className="bestie-weekly-card">
+            <div className="section-head"><div><p className="eyebrow">THIS WEEK</p><h3>Shared spiritual goals 🎯</h3></div></div>
+            {weeklySharedGoals.length ? weeklySharedGoals.map(goal=><article className="bestie-weekly-goal" key={goal.id}><small>{goal.author_id===session.user.id?"You":"Your bestie"} · {new Date(goal.created_at).toLocaleDateString()}</small><p>{goal.content}</p></article>) : <p className="muted empty-small">No weekly goals yet. Use “Set a goal” below to add your first one.</p>}
+          </div>
+                    <div className="bestie-starters">
             <div><strong>Quick starters</strong><small>Tap one to shape your next shared update.</small></div>
             <div className="bestie-starter-actions">
               <button type="button" onClick={()=>{setBestieKind("encouragement");setBestieMessage("A little encouragement for today: ");}}>💜 Encourage</button>
