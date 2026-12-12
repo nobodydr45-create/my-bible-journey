@@ -138,6 +138,7 @@ export default function Home() {
   const [crossReferenceSearch, setCrossReferenceSearch] = useState("");
   const [characterSearch, setCharacterSearch] = useState("");
   const [selectedCharacter, setSelectedCharacter] = useState("Abraham");
+  const [selectedReportMonth, setSelectedReportMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
 
 
@@ -407,6 +408,24 @@ export default function Home() {
   const selectedDayEntries = entries.filter(item => item.date === selectedCalendarDate);
   const selectedDayMeetings = meetingRecords.filter(item => item.date === selectedCalendarDate);
   const monthLabel = calendarMonth.toLocaleDateString(undefined, {month:"long", year:"numeric"});
+  const reportMonthOptions = Array.from({length:12}, (_, index) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - index);
+    return {value:d.toISOString().slice(0,7), label:d.toLocaleDateString(undefined,{month:"long",year:"numeric"})};
+  });
+  const monthEntries = entries.filter(item => (item.date || "").slice(0,7) === selectedReportMonth);
+  const monthMeetings = meetingRecords.filter(item => (item.date || "").slice(0,7) === selectedReportMonth);
+  const monthActiveDays = new Set([...monthEntries.map(item=>item.date),...monthMeetings.map(item=>item.date)].filter(Boolean)).size;
+  const monthReflections = [...monthEntries,...monthMeetings].filter(item => (item.notes || "").trim().length > 0).length;
+  const monthWordCount = [...monthEntries,...monthMeetings].reduce((sum,item)=>sum+((item.notes || "").trim().split(/\\s+/).filter(Boolean).length),0);
+  const monthLatest = [...monthEntries.map(item=>({...item,kind:"Bible study",label:item.passage})),...monthMeetings.map(item=>({...item,kind:"Meeting preparation",label:item.title}))].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+  const selectedReportLabel = reportMonthOptions.find(item=>item.value===selectedReportMonth)?.label || selectedReportMonth;
+  const monthlyInsight = monthEntries.length + monthMeetings.length === 0
+    ? "This month is a fresh page. Save a Bible study session or meeting note and your report will grow here."
+    : monthActiveDays >= 8
+      ? "You made time for spiritual activity on " + monthActiveDays + " different days. Keep building that steady rhythm."
+      : "You recorded " + (monthEntries.length + monthMeetings.length) + " spiritual activities. Small, consistent steps add up.";
 
   return (
     <main className="page">
@@ -457,6 +476,29 @@ export default function Home() {
         <div className="insight-message"><strong>Your study insight</strong><p>{studyInsight}</p></div>
         {latestStudy ? <div className="insight-latest"><small>YOUR LATEST SAVED STUDY</small><strong>{latestStudy.passage}</strong><span>{latestStudy.date}</span></div> : <p className="muted empty-small">Save a study session to see your latest passage here.</p>}
         <p className="bible-footnote">Insights are calculated from your saved study journal and meeting notes on this device or synced account. They are private to your account.</p>
+      </section>
+
+      <section className="panel monthly-report">
+        <div className="section-head">
+          <div><p className="eyebrow">YOUR MONTH, IN REVIEW</p><h2>Monthly spiritual report</h2></div>
+          <span className="report-spark">✦</span>
+        </div>
+        <label className="report-month-label">Choose a month
+          <select value={selectedReportMonth} onChange={e=>setSelectedReportMonth(e.target.value)}>
+            {reportMonthOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+        <p className="report-month-title">{selectedReportLabel}</p>
+        <div className="insights-grid report-grid">
+          <article className="insight-card"><span>📖</span><strong>{monthEntries.length}</strong><small>Bible study sessions</small></article>
+          <article className="insight-card"><span>🤝</span><strong>{monthMeetings.length}</strong><small>Meeting preparations</small></article>
+          <article className="insight-card"><span>📅</span><strong>{monthActiveDays}</strong><small>Days with activity</small></article>
+          <article className="insight-card"><span>💭</span><strong>{monthReflections}</strong><small>Entries with notes</small></article>
+        </div>
+        <div className="report-extra"><span>✍️</span><div><strong>{monthWordCount}</strong><small>Words recorded in your notes this month</small></div></div>
+        <div className="insight-message"><strong>Your monthly reflection</strong><p>{monthlyInsight}</p></div>
+        {monthLatest ? <div className="insight-latest"><small>LATEST ACTIVITY THIS MONTH</small><strong>{monthLatest.label}</strong><span>{monthLatest.kind} · {monthLatest.date}</span></div> : <p className="muted empty-small">No saved activity for this month yet. Your report will update automatically as you add entries.</p>}
+        <p className="bible-footnote">This report uses the dates and notes in your saved study journal and meeting preparation records. It does not estimate chapters read or count activity that was not saved.</p>
       </section>
 
       <section className="panel activity-calendar">
