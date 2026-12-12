@@ -445,6 +445,31 @@ export default function Home() {
         <a href="#goals"><span>⚑</span> Spiritual goals</a><a href="#insights"><span>◷</span> Study insights</a><a href="#report"><span>▥</span> Monthly report</a><a href="#history"><span>▧</span> Study history</a>
       </nav>
 
+      <section className="app-options" aria-label="App features">
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">14 tools</span></div>
+        <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
+          <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#plan"><span className="option-icon blue">▤</span><strong>Reading plan</strong><small>Follow your seven-day Bible plan.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#calendar"><span className="option-icon violet">▦</span><strong>Activity calendar</strong><small>Review your spiritual activity.</small><b>Open tool <i>↗</i></b></a>
+        </div></div>
+        <div className="option-group"><h3><span>📚</span> Bible study tools</h3><div className="option-grid">
+          <a className="app-option" href="#library"><span className="option-icon blue">▣</span><strong>Bible library</strong><small>Browse all 66 Bible books and chapters.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#memory"><span className="option-icon violet">◇</span><strong>Memory cards</strong><small>Practise remembering scriptures.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#assistant"><span className="option-icon mint">✧</span><strong>Study helper</strong><small>Use guided questions to study a passage.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#references"><span className="option-icon gold">⌕</span><strong>Cross-references</strong><small>Explore related Bible passages by theme.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#topics"><span className="option-icon mint">◎</span><strong>Topic explorer</strong><small>Find scriptures by life topic.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#characters"><span className="option-icon blue">♙</span><strong>Bible characters</strong><small>Learn from Bible accounts and examples.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#quiz"><span className="option-icon violet">✎</span><strong>Bible quiz</strong><small>Test what you know with three levels.</small><b>Open tool <i>↗</i></b></a>
+        </div></div>
+        <div className="option-group"><h3><span>🗂️</span> Personal records</h3><div className="option-grid">
+          <a className="app-option" href="#goals"><span className="option-icon gold">⚑</span><strong>Spiritual goals</strong><small>Set goals and track your progress.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#insights"><span className="option-icon mint">◷</span><strong>Study insights</strong><small>Discover patterns in your study notes.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#report"><span className="option-icon blue">▥</span><strong>Monthly report</strong><small>Review your spiritual activity each month.</small><b>Open tool <i>↗</i></b></a>
+          <a className="app-option" href="#history"><span className="option-icon violet">▧</span><strong>Study history</strong><small>Return to your saved study sessions.</small><b>Open tool <i>↗</i></b></a>
+        </div></div>
+      </section>
+
       <section className="panel auth">
         <div className="section-head">
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
