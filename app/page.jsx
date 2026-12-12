@@ -165,6 +165,7 @@ export default function Home() {
   const [bestieProfiles, setBestieProfiles] = useState([]);
   const [profileName, setProfileName] = useState("");
   const [profileAvatar, setProfileAvatar] = useState("💜");
+  const [profileTheme, setProfileTheme] = useState("lavender");
   const bestieChallengeTitle = "7-Day Bible Reading Challenge";
   const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
@@ -191,6 +192,20 @@ export default function Home() {
   const bestieUnlockedMilestones=bestieMilestones.filter(item=>bestieRecordedActivityDays>=item.days);
   const bestieNextMilestone=bestieMilestones.find(item=>bestieRecordedActivityDays<item.days)||null;
   const bestieMilestoneProgress=bestieNextMilestone?Math.min(100,Math.round(bestieRecordedActivityDays/bestieNextMilestone.days*100)):100;
+  const mySharedPostCount = session ? bestieUpdates.filter(item=>item.author_id===session.user.id).length : 0;
+  const myAchievementBadges = [
+    {name:"First Check-in",icon:"🌱",detail:"Share your first challenge reflection",earned:myChallengeDays>=1},
+    {name:"Bible Explorer",icon:"📖",detail:"Log 3 Bible reading check-ins",earned:myChallengeDays>=3},
+    {name:"Seven-Day Finisher",icon:"🏆",detail:"Complete 7 personal check-ins",earned:myChallengeDays>=7},
+    {name:"Encourager",icon:"💌",detail:"Share 5 updates with your bestie",earned:mySharedPostCount>=5},
+    {name:"Faithful Friend",icon:"💜",detail:"Share 10 updates together",earned:mySharedPostCount>=10}
+  ];
+  const profileThemes = [
+    {id:"lavender",name:"Lavender",colors:["#f0e7ff","#d8c3f5"]},
+    {id:"ocean",name:"Ocean",colors:["#dff5ff","#a9d9ed"]},
+    {id:"sunrise",name:"Sunrise",colors:["#fff0df","#ffd0a8"]},
+    {id:"forest",name:"Forest",colors:["#e3f3e8","#b8ddc4"]}
+  ];
   async function shareBestieChallenge() {
     if (!bestieConnection || !session || !supabase) return;
     setBestieBusy(true); setBestieStatus("");
@@ -242,7 +257,7 @@ export default function Home() {
     const partnerId = bestieConnection.owner_id === session.user.id ? bestieConnection.partner_id : bestieConnection.owner_id;
     (async () => {
       const { data, error } = await supabase.from("bestie_profiles")
-        .select("user_id, display_name, avatar, updated_at")
+        .select("user_id, display_name, avatar, theme, updated_at")
         .in("user_id", [session.user.id, partnerId]);
       if (!active) return;
       if (!error) {
@@ -251,6 +266,7 @@ export default function Home() {
         const mine = profiles.find(item => item.user_id === session.user.id);
         setProfileName(mine?.display_name || session.user.user_metadata?.display_name || "");
         setProfileAvatar(mine?.avatar || "💜");
+        setProfileTheme(mine?.theme || "lavender");
       } else setBestieStatus("Profile sync needs the latest Bestie profile database setup.");
     })();
     return () => { active = false; };
@@ -261,9 +277,9 @@ export default function Home() {
     if (!session || !supabase || !profileName.trim()) return;
     setBestieBusy(true);
     const { data, error } = await supabase.from("bestie_profiles").upsert({
-      user_id: session.user.id, display_name: profileName.trim(), avatar: profileAvatar,
+      user_id: session.user.id, display_name: profileName.trim(), avatar: profileAvatar, theme: profileTheme,
       updated_at: new Date().toISOString()
-    }).select("user_id, display_name, avatar, updated_at").single();
+    }).select("user_id, display_name, avatar, theme, updated_at").single();
     if (error) setBestieStatus("Could not save your profile. Please try again.");
     else {
       setBestieProfiles(prev => [...prev.filter(item => item.user_id !== session.user.id), data]);
@@ -679,13 +695,19 @@ export default function Home() {
             <div className="section-head"><div><p className="eyebrow">YOUR LITTLE CORNER</p><h3>Personal profiles ✨</h3></div><span className="count">👯</span></div>
             <p className="bestie-calendar-intro">Choose your display name and avatar. Your bestie will see your profile here, while your private study notes stay yours.</p>
             <div className="bestie-profile-pair">
-              <div className="bestie-profile-preview"><span className="bestie-profile-avatar">{bestieProfiles.find(item=>item.user_id===session.user.id)?.avatar || profileAvatar}</span><strong>{bestieProfiles.find(item=>item.user_id===session.user.id)?.display_name || profileName || "Your profile"}</strong><small>{myChallengeDays} challenge check-ins</small></div>
+              <div className={"bestie-profile-preview theme-"+(bestieProfiles.find(item=>item.user_id===session.user.id)?.theme || profileTheme)}><span className="bestie-profile-avatar">{bestieProfiles.find(item=>item.user_id===session.user.id)?.avatar || profileAvatar}</span><strong>{bestieProfiles.find(item=>item.user_id===session.user.id)?.display_name || profileName || "Your profile"}</strong><small>{myChallengeDays} challenge check-ins</small></div>
               <div className="bestie-profile-preview partner"><span className="bestie-profile-avatar">{bestieProfiles.find(item=>item.user_id!==session.user.id)?.avatar || "🌟"}</span><strong>{bestieProfiles.find(item=>item.user_id!==session.user.id)?.display_name || "Bestie"}</strong><small>{partnerChallengeDays} challenge check-ins</small></div>
             </div>
             <form className="bestie-profile-form" onSubmit={saveBestieProfile}>
               <label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="What should your bestie call you?" maxLength={40} required /></label>
               <label>Pick your avatar</label>
               <div className="bestie-avatar-picker">{["💜","🌸","🦋","🌻","⭐","🐻","🧸","🌙","🔥","📖","🕊️","☀️"].map((avatar,index)=><button type="button" key={avatar+index} className={profileAvatar===avatar?"selected":""} aria-pressed={profileAvatar===avatar} onClick={()=>setProfileAvatar(avatar)}>{avatar}</button>)}</div>
+              <label>Choose your profile theme</label>
+              <div className="bestie-theme-picker">{profileThemes.map(theme=><button type="button" key={theme.id} className={profileTheme===theme.id?"selected":""} aria-pressed={profileTheme===theme.id} onClick={()=>setProfileTheme(theme.id)}><i style={{background:"linear-gradient(135deg,"+theme.colors[0]+","+theme.colors[1]+")"}}/><span>{theme.name}</span></button>)}</div>
+              <div className="bestie-badge-collection">
+                <div className="section-head"><div><p className="eyebrow">YOUR COLLECTION</p><h3>Achievement badges 🏅</h3></div><span className="count">{myAchievementBadges.filter(item=>item.earned).length}/{myAchievementBadges.length}</span></div>
+                <div className="bestie-badge-grid">{myAchievementBadges.map(item=><div key={item.name} className={item.earned?"earned":""}><span>{item.earned?item.icon:"🔒"}</span><strong>{item.name}</strong><small>{item.detail}</small><b>{item.earned?"UNLOCKED":"LOCKED"}</b></div>)}</div>
+              </div>
               <button type="submit" disabled={bestieBusy || !profileName.trim()}>{bestieBusy?"Saving...":"Save my profile"}</button>
             </form>
           </div>
