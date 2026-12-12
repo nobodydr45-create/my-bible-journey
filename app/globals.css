@@ -720,3 +720,132 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-memory-list article p{margin:0;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .bestie-memory-list article b{justify-self:start;color:var(--accent,#9272c5)}
 @media(max-width:380px){.bestie-live-chat,.bestie-memory-vault{padding:13px}.bestie-chat-heading,.bestie-memory-heading{align-items:flex-start}.bestie-chat-compose{grid-template-columns:1fr}.bestie-chat-compose button{justify-self:end}}
+
+
+/* GEN Z VISUAL REFRESH — joyful, bold, mobile-first */
+:root{
+  --ink:#211b35;--muted:#77718e;--purple:#8055f7;--purple-dark:#6238df;
+  --lime:#d8ff72;--pink:#ffb6d5;--cream:#f8f5ff;--line:#e9e1fb;
+  --white:#fff;--night:#24183f;--accent:#8055f7;
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(194,169,255,.34),transparent 34rem),
+    radial-gradient(ellipse at 100% 15%,rgba(255,190,218,.22),transparent 30rem),
+    #f8f6ff;
+  color:var(--ink);font-family:'DM Sans',sans-serif;
+}
+.page{width:min(1040px,calc(100% - 26px));padding:20px 0 110px}
+.top{padding:18px 7px 24px}
+.mark{
+  width:48px;height:48px;border-radius:17px;margin-bottom:17px;
+  background:linear-gradient(135deg,#d8ff72,#b9f2d2);color:#24183f;
+  box-shadow:0 9px 24px rgba(113,85,190,.16);font-size:25px;
+}
+.top .eyebrow,.eyebrow{color:#8055f7;letter-spacing:1.7px}
+.top h1{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(35px,7vw,54px);
+  letter-spacing:-2.2px;line-height:1.02;color:#24183f;
+}
+.intro{font-size:14px;line-height:1.65;color:#77718e;max-width:650px}
+.feature-nav{
+  top:0;margin:0 -2px 18px;padding:11px 2px 13px;
+  background:rgba(248,246,255,.88);border-bottom:1px solid rgba(224,214,248,.8);
+  backdrop-filter:blur(18px);
+}
+.feature-nav a{
+  border:1px solid #e9e1fb;border-radius:999px;background:#fff;
+  color:#5b5274;padding:9px 14px;font-size:11px;font-weight:800;
+  box-shadow:0 3px 12px rgba(55,35,100,.04);
+}
+.feature-nav a:hover,.feature-nav a.active{
+  color:#fff;background:#8055f7;border-color:#8055f7;
+}
+.panel{
+  position:relative;background:rgba(255,255,255,.88);
+  border:1px solid rgba(226,217,248,.95);border-radius:25px;
+  padding:clamp(18px,3vw,26px);margin-bottom:17px;
+  box-shadow:0 12px 34px rgba(56,36,103,.055);
+  backdrop-filter:blur(12px);
+}
+.section-head h2,.panel h2,.journal h2{
+  color:#261d42;font-size:clamp(21px,3vw,26px);letter-spacing:-.8px;
+}
+.panel .eyebrow{color:#8055f7}
+button{
+  border-radius:14px;padding:12px 17px;
+  background:linear-gradient(135deg,#8a61ff,#7047e8);
+  box-shadow:0 6px 15px rgba(112,71,232,.16);
+  font-weight:800;letter-spacing:.05px;
+}
+button:hover{filter:brightness(1.04);transform:translateY(-2px);box-shadow:0 9px 20px rgba(112,71,232,.2)}
+button.secondary,.quiet{background:#f0eaff;color:#6842df;box-shadow:none}
+input,textarea,.bible-picker select{
+  border:1px solid #e7def8;border-radius:14px;background:#fcfaff;
+}
+input:focus,textarea:focus,.bible-picker select:focus{
+  border-color:#9a7bff;box-shadow:0 0 0 4px rgba(128,85,247,.12);
+}
+.daily-verse,.memory-card{
+  border:1px solid #e4d9ff;border-radius:23px;
+  background:linear-gradient(135deg,#eee7ff 0%,#fff0f7 58%,#f4ffdf 100%);
+  box-shadow:0 10px 25px rgba(86,58,150,.07);padding:22px;
+}
+.daily-verse strong{color:#6942df;font-size:23px}
+.daily-verse p{line-height:1.8}
+.progress-dashboard{
+  border-radius:26px;background:
+    radial-gradient(circle at 95% 5%,rgba(216,255,114,.18),transparent 12rem),
+    linear-gradient(135deg,#24183f,#49317a 72%,#6443a0);
+  box-shadow:0 15px 32px rgba(36,24,63,.17);
+}
+.progress-dashboard .eyebrow{color:#d8ff72}
+.progress-tile{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+  border-radius:19px;padding:16px;
+}
+.progress-tile strong{color:#d8ff72}
+.progress-track i{background:linear-gradient(90deg,#d8ff72,#80e5b7)}
+.plan-day,.saved-item,.goal-item,.entry,.topic-reference{
+  border:1px solid #ebe4f8;border-radius:17px;background:#fff;
+  box-shadow:0 3px 12px rgba(54,34,95,.035);
+}
+.plan-day.completed{background:#f5ffe7;border-color:#d9edb5}
+.calendar-day{border-radius:12px;background:#f2edfc}
+.calendar-day.today{outline-color:#8055f7}
+.calendar-day.selected{background:#291d48}
+.calendar-detail{background:#f3efff;border:1px solid #e8dfff}
+.count{background:#efe9ff;color:#6842df;border-radius:999px}
+.empty{
+  background:linear-gradient(135deg,#f2edff,#fff3f8);
+  border:1px dashed #cfc0f4;border-radius:20px;
+}
+.auth{
+  background:radial-gradient(circle at 100% 0%,rgba(216,255,114,.15),transparent 14rem),linear-gradient(135deg,#24183f,#49317a);
+  border-radius:25px;box-shadow:0 15px 30px rgba(36,24,63,.14);
+}
+.auth .eyebrow{color:#d8ff72}
+.quiz-question,.assistant-guide,.character-detail{
+  border-radius:19px;background:linear-gradient(145deg,#f5f1ff,#fff);
+  border-color:#e6ddf8;
+}
+.quiz-track i{background:linear-gradient(90deg,#8055f7,#c28cff)}
+.quiz-option{border-radius:15px}
+.quiz-option:hover{border-color:#a78bfa;background:#f8f5ff}
+.topic-explorer,.character-explorer,.monthly-report{
+  border-radius:24px;border-color:#e8e0f7;
+}
+footer{padding:30px 0 15px}
+footer span{color:#8055f7}
+@media(max-width:520px){
+  .page{width:calc(100% - 22px);padding-top:13px;padding-bottom:105px}
+  .top{padding:12px 3px 19px}
+  .top h1{letter-spacing:-1.7px}
+  .panel{border-radius:21px;padding:17px;margin-bottom:13px}
+  .feature-nav{margin-bottom:13px}
+  .daily-verse,.memory-card{padding:18px;border-radius:20px}
+  .progress-grid{gap:9px}
+  .progress-tile{border-radius:16px;padding:12px}
+}
+/* Keep all existing features and controls intact; visual-only overrides. */
