@@ -162,6 +162,30 @@ export default function Home() {
   const [bestieFilter, setBestieFilter] = useState("all");
   const [bestieStatus, setBestieStatus] = useState("");
   const [bestieBusy, setBestieBusy] = useState(false);
+  const bestieChallengeTitle = "7-Day Bible Reading Challenge";
+  const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
+  const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
+  const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
+  async function shareBestieChallenge() {
+    if (!bestieConnection || !session || !supabase) return;
+    setBestieBusy(true); setBestieStatus("");
+    const content = "CHALLENGE: " + bestieChallengeTitle + "\\n7 days of reading together, encouraging each other, and sharing one lesson each day.\n\nReading plan:\n" + bestieChallengePlan.map((ref,i)=>"Day " + (i+1) + ": " + ref).join("\\n");
+    const { data, error } = await supabase.from("bestie_shared_updates").insert({connection_id:bestieConnection.id,author_id:session.user.id,update_type:"shared_goal",content}).select("id, author_id, update_type, content, created_at").single();
+    if (error) setBestieStatus("Could not start the challenge. Please try again.");
+    else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Your 7-day challenge has started! 💜"); }
+    setBestieBusy(false);
+  }
+  async function checkInBestieChallenge() {
+    if (!bestieConnection || !session || !supabase || !activeBestieChallenge) return;
+    if (bestieChallengeCheckins >= 7) { setBestieStatus("You have logged all 7 challenge check-ins. Amazing consistency!"); return; }
+    setBestieBusy(true); setBestieStatus("");
+    const day = bestieChallengeCheckins + 1;
+    const content = "CHALLENGE CHECK-IN: " + bestieChallengeTitle + "\\nDay " + day + " of 7 • Reading: " + bestieChallengePlan[day-1] + "\\nOne lesson I learned: ";
+    const { data, error } = await supabase.from("bestie_shared_updates").insert({connection_id:bestieConnection.id,author_id:session.user.id,update_type:"reading_plan",content}).select("id, author_id, update_type, content, created_at").single();
+    if (error) setBestieStatus("Could not save your check-in. Please try again.");
+    else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Day " + day + " check-in shared with your bestie!"); }
+    setBestieBusy(false);
+  }
 
   useEffect(() => {
     if (!session || !supabase) { setBestieConnection(null); setBestieUpdates([]); return; }
@@ -589,6 +613,14 @@ export default function Home() {
         {!session ? <div className="bestie-locked"><strong>Sign in to get started</strong><p>Create your own account, then invite your bestie to create a separate account and join you.</p><a className="bible-open" href="#account">Go to account &amp; sync</a></div>
         : bestieConnection?.status === "connected" ? <>
           <div className="bestie-connected"><span>💜</span><div><strong>Your bestie space is connected</strong><small>Only the two connected accounts can see shared posts.</small></div></div>
+          <div className="bestie-challenge-card">
+            <div className="bestie-challenge-top"><span>🏆</span><div><strong>7-Day Bible Reading Challenge</strong><small>Build a reading rhythm together, one day at a time.</small></div></div>
+            {activeBestieChallenge ? <>
+              <div className="bestie-challenge-progress"><div><strong>{Math.min(bestieChallengeCheckins,7)} / 7 days</strong><small>Shared check-ins logged</small></div><div className="bestie-challenge-track"><i style={{width:(Math.min(bestieChallengeCheckins,7)/7*100)+"%"}} /></div></div>
+              <button type="button" onClick={checkInBestieChallenge} disabled={bestieBusy || bestieChallengeCheckins>=7}>{bestieChallengeCheckins>=7?"✓ Challenge completed":"📖 Log next check-in"}</button>
+              <small className="challenge-reading">Next reading: {bestieChallengePlan[Math.min(bestieChallengeCheckins,6)]}</small>
+            </> : <><p>Read Genesis 1, Psalm 19, Proverbs 3, Matthew 5–6, Luke 15 and John 17 across seven days. Share a lesson after each reading.</p><button type="button" onClick={shareBestieChallenge} disabled={bestieBusy}>Start challenge together ✨</button></>}
+          </div>
           <div className="bestie-starters">
             <div><strong>Quick starters</strong><small>Tap one to shape your next shared update.</small></div>
             <div className="bestie-starter-actions">
