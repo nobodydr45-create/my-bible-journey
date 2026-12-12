@@ -221,3 +221,9 @@ button:hover,.bible-open:hover{background:#365d75}
   .app-options{margin-top:4px}
 }
 @media(min-width:900px){.mobile-tabbar{display:none}}
+
+
+/* Keep the home screen clean: feature details open only when their icon is selected. */
+.page > section:not(.app-options):not(.auth):not(:target),
+.page > .journal:not(:target){display:none}
+.page > section:target,.page > .journal:target{display:block;scroll-margin-top:18px}
