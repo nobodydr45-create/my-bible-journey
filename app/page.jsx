@@ -204,9 +204,24 @@ export default function Home() {
       return match ? [Number(match[1])] : [];
     }))].filter(day => day >= 1 && day <= 7).length;
     const checkinCount = memberCheckins.length;
+    const memberPosts = groupUpdates.filter(item => item.author_id === member.user_id);
+    const points = memberPosts.reduce((total,item) => {
+      if (item.update_type === "reading_plan" && item.content.startsWith(groupChallengePrefix)) return total + 10;
+      if (item.update_type === "reading_plan") return total + 7;
+      if (item.update_type === "encouragement") return total + 5;
+      if (item.update_type === "shared_goal") return total + 3;
+      return total;
+    },0);
     const badge = checkinCount >= 7 ? "🏆 Squad star" : checkinCount >= 3 ? "🔥 On a roll" : checkinCount >= 1 ? "🌱 Getting started" : "✨ Ready to begin";
-    return { ...member, completedDays, checkinCount, badge };
-  }).sort((a,b) => b.completedDays-a.completedDays || b.checkinCount-a.checkinCount || (a.user_id===session?.user?.id ? -1 : 1));
+    return { ...member, completedDays, checkinCount, points, badge };
+  }).sort((a,b) => b.points-a.points || b.completedDays-a.completedDays || b.checkinCount-a.checkinCount || (a.user_id===session?.user?.id ? -1 : 1));
+  const myGroupRewardPoints = groupLeaderboard.find(member => member.user_id === session?.user?.id)?.points || 0;
+  const groupRewardCatalog = [
+    {title:"Faith Starter",icon:"🌱",points:10,description:"Your first reward badge"},
+    {title:"Squad Shout-out",icon:"📣",points:25,description:"Unlock a special group-wall celebration"},
+    {title:"Reading Captain",icon:"📖",points:50,description:"Choose the next group reading theme"},
+    {title:"Faith Champion",icon:"🏆",points:100,description:"Unlock the ultimate squad title"}
+  ];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
   const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
   const bestieChallengeEntries = bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle));
@@ -976,10 +991,16 @@ export default function Home() {
               {groupLeaderboard.length ? <div className="group-leaderboard-list">{groupLeaderboard.map((member,index)=><article className={member.user_id===session.user.id?"current-member":""} key={member.user_id}>
                 <span className="group-rank">{index===0?"👑":index===1?"🥈":index===2?"🥉":index+1}</span>
                 <span className="group-member-avatar">{member.profile?.avatar || "💜"}</span>
-                <div className="group-member-progress"><div><strong>{member.user_id===session.user.id?"You":member.profile?.display_name || "Group member"}</strong><small>{member.badge}</small></div><div className="group-progress-track"><i style={{width:(member.completedDays/7*100)+"%"}} /></div><small>{member.completedDays}/7 days · {member.checkinCount} check-ins</small></div>
+                <div className="group-member-progress"><div><strong>{member.user_id===session.user.id?"You":member.profile?.display_name || "Group member"}</strong><small>{member.badge}</small></div><div className="group-progress-track"><i style={{width:(member.completedDays/7*100)+"%"}} /></div><small>{member.completedDays}/7 days · {member.checkinCount} check-ins · {member.points} pts</small></div>
               </article>)}</div> : <p className="group-leaderboard-empty">Your squad's first check-in will start the scoreboard. 🌱</p>}
               <small className="group-leaderboard-footnote">Based on each member's check-ins in the latest 60 group updates.</small>
             </div>
+            <section className="group-rewards-centre">
+              <div className="group-rewards-top"><div><span>🎁 GROUP REWARDS</span><h3>Squad Rewards Centre</h3><p>Earn points by showing up, sharing scripture and encouraging your people.</p></div><div className="group-points-wallet"><strong>{myGroupRewardPoints}</strong><small>YOUR POINTS</small></div></div>
+              <div className="group-points-guide"><span>📖 Challenge check-in <b>+10</b></span><span>📝 Other Bible reading <b>+7</b></span><span>💌 Encouragement <b>+5</b></span><span>🎯 Shared goal <b>+3</b></span></div>
+              <div className="group-reward-grid">{groupRewardCatalog.map(reward=><article className={myGroupRewardPoints>=reward.points?"unlocked":""} key={reward.title}><span>{reward.icon}</span><div><strong>{reward.title}</strong><small>{reward.description}</small></div><b>{myGroupRewardPoints>=reward.points?"✓ Unlocked":reward.points+" pts"}</b></article>)}</div>
+              <small className="group-rewards-note">Points are earned from your group's latest 60 updates. Rewards are virtual app achievements, not cash or purchasable items.</small>
+            </section>
             <form className="group-compose" onSubmit={postBibleGroupUpdate}><label>Post to your group <select value={groupKind} onChange={e=>setGroupKind(e.target.value)}><option value="encouragement">Encouragement</option><option value="shared_goal">Shared goal</option><option value="reading_plan">Reading plan</option></select></label><textarea rows="3" value={groupMessage} onChange={e=>setGroupMessage(e.target.value)} placeholder="Share a scripture, lesson, goal or encouragement..." required /><button type="submit" disabled={groupBusy || !groupMessage.trim()}>{groupBusy?"Sharing...":"Share with group"}</button></form>
             <div className="group-feed"><div className="section-head"><div><p className="eyebrow">THE GROUP WALL</p><h3>Recent updates</h3></div><span className="count">{groupUpdates.length}</span></div>
               {groupUpdates.length ? groupUpdates.map(item=><article key={item.id}><small>{item.author_id===session.user.id?"You":groupMembers.find(member=>member.user_id===item.author_id)?.profile?.display_name || "Group member"} · {item.update_type==="reading_plan"?"Bible reading":item.update_type==="shared_goal"?"Group goal":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your group wall is ready. Share the first thought! 🌱</p>}
