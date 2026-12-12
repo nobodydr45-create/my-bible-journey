@@ -153,3 +153,91 @@ with check (user_id = (select auth.uid()));
 alter table public.bestie_profiles
   add column if not exists theme text not null default 'lavender'
   check (theme in ('lavender','ocean','sunrise','forest'));
+
+
+-- Group Connect: multi-person Bible study spaces.
+create table if not exists public.bible_groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 50),
+  invite_code text not null unique,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.bible_group_members (
+  group_id uuid not null references public.bible_groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member' check (role in ('owner','member')),
+  joined_at timestamptz not null default now(),
+  primary key (group_id,user_id)
+);
+create table if not exists public.bible_group_updates (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.bible_groups(id) on delete cascade,
+  author_id uuid not null references auth.users(id) on delete cascade,
+  update_type text not null check (update_type in ('encouragement','shared_goal','reading_plan')),
+  content text not null check (char_length(content) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+alter table public.bible_groups enable row level security;
+alter table public.bible_group_members enable row level security;
+alter table public.bible_group_updates enable row level security;
+revoke all on public.bible_groups, public.bible_group_members, public.bible_group_updates from anon;
+grant select on public.bible_groups, public.bible_group_members, public.bible_group_updates to authenticated;
+grant insert on public.bible_group_updates to authenticated;
+
+create or replace function public.is_bible_group_member(group_id_input uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as $$
+  select auth.uid() is not null and exists (
+    select 1 from public.bible_group_members m
+    where m.group_id = group_id_input and m.user_id = auth.uid()
+  );
+$$;
+revoke all on function public.is_bible_group_member(uuid) from public;
+grant execute on function public.is_bible_group_member(uuid) to authenticated;
+
+drop policy if exists "Group members can view their groups" on public.bible_groups;
+create policy "Group members can view their groups" on public.bible_groups
+for select to authenticated using (public.is_bible_group_member(id));
+drop policy if exists "Members can view group membership" on public.bible_group_members;
+create policy "Members can view group membership" on public.bible_group_members
+for select to authenticated using (public.is_bible_group_member(group_id));
+drop policy if exists "Members can view group updates" on public.bible_group_updates;
+create policy "Members can view group updates" on public.bible_group_updates
+for select to authenticated using (public.is_bible_group_member(group_id));
+drop policy if exists "Members can post group updates" on public.bible_group_updates;
+create policy "Members can post group updates" on public.bible_group_updates
+for insert to authenticated with check (author_id = auth.uid() and public.is_bible_group_member(group_id));
+
+create or replace function public.create_bible_group(group_name_input text)
+returns jsonb language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare current_user_id uuid := auth.uid(); new_group public.bible_groups%rowtype; new_code text;
+begin
+  if current_user_id is null then raise exception 'Please sign in first.'; end if;
+  if char_length(trim(coalesce(group_name_input,''))) not between 2 and 50 then raise exception 'Group name must be between 2 and 50 characters.'; end if;
+  select upper(encode(gen_random_bytes(4),'hex')) into new_code;
+  insert into public.bible_groups(name,invite_code,owner_id) values (trim(group_name_input),new_code,current_user_id) returning * into new_group;
+  insert into public.bible_group_members(group_id,user_id,role) values (new_group.id,current_user_id,'owner');
+  return jsonb_build_object('id',new_group.id,'name',new_group.name,'invite_code',new_group.invite_code,'owner_id',new_group.owner_id,'created_at',new_group.created_at);
+end;
+$$;
+create or replace function public.join_bible_group(invite_code_input text)
+returns uuid language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare current_user_id uuid := auth.uid(); target_group public.bible_groups%rowtype;
+begin
+  if current_user_id is null then raise exception 'Please sign in first.'; end if;
+  select * into target_group from public.bible_groups where invite_code = upper(trim(coalesce(invite_code_input,'')));
+  if not found then raise exception 'That group invite code is invalid.'; end if;
+  insert into public.bible_group_members(group_id,user_id,role) values (target_group.id,current_user_id,'member') on conflict (group_id,user_id) do nothing;
+  return target_group.id;
+end;
+$$;
+revoke all on function public.create_bible_group(text) from public;
+revoke all on function public.join_bible_group(text) from public;
+grant execute on function public.create_bible_group(text) to authenticated;
+grant execute on function public.join_bible_group(text) to authenticated;
