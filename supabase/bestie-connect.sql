@@ -241,3 +241,25 @@ revoke all on function public.create_bible_group(text) from public;
 revoke all on function public.join_bible_group(text) from public;
 grant execute on function public.create_bible_group(text) to authenticated;
 grant execute on function public.join_bible_group(text) to authenticated;
+
+
+-- Let members of the same Bible group see one another's display cards.
+drop policy if exists "Users can view their own and connected bestie profiles" on public.bestie_profiles;
+create policy "Users can view their own connected bestie and group profiles"
+on public.bestie_profiles for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1 from public.bestie_connections c
+    where c.status = 'connected'
+      and (
+        (c.owner_id = (select auth.uid()) and c.partner_id = bestie_profiles.user_id)
+        or (c.partner_id = (select auth.uid()) and c.owner_id = bestie_profiles.user_id)
+      )
+  )
+  or exists (
+    select 1 from public.bible_group_members gm
+    where gm.user_id = bestie_profiles.user_id
+      and public.is_bible_group_member(gm.group_id)
+  )
+);
