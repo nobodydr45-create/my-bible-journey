@@ -227,3 +227,16 @@ button:hover,.bible-open:hover{background:#365d75}
 .page > section:not(.app-options):not(.auth):not(:target),
 .page > .journal:not(:target){display:none}
 .page > section:target,.page > .journal:target{display:block;scroll-margin-top:18px}
+
+
+/* Focused tool launcher: one home screen, one tool at a time. */
+.feature-nav,.mobile-tabbar{display:none!important}
+.page{width:min(980px,calc(100% - 28px));margin:0 auto;padding-bottom:36px}
+.page > section:not(.app-options):not(:target),
+.page > .journal:not(:target),
+.page > footer{display:none!important}
+.page > section:target,.page > .journal:target{display:block;scroll-margin-top:18px}
+.tool-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;padding:9px 12px;border:1px solid #e5e7eb;border-radius:999px;background:#f7f9fa;color:#365d75;text-decoration:none;font-size:12px;font-weight:700}
+.tool-back:hover{background:#eef4f7;border-color:#cbdde6}
+.account-option-group .option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:620px){.account-option-group .option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
