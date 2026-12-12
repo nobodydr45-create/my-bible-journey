@@ -193,13 +193,16 @@ export default function Home() {
   const bestieNextMilestone=bestieMilestones.find(item=>bestieRecordedActivityDays<item.days)||null;
   const bestieMilestoneProgress=bestieNextMilestone?Math.min(100,Math.round(bestieRecordedActivityDays/bestieNextMilestone.days*100)):100;
   const mySharedPostCount = session ? bestieUpdates.filter(item=>item.author_id===session.user.id).length : 0;
-  const myAchievementBadges = [
-    {name:"First Check-in",icon:"🌱",detail:"Share your first challenge reflection",earned:myChallengeDays>=1},
-    {name:"Bible Explorer",icon:"📖",detail:"Log 3 Bible reading check-ins",earned:myChallengeDays>=3},
-    {name:"Seven-Day Finisher",icon:"🏆",detail:"Complete 7 personal check-ins",earned:myChallengeDays>=7},
-    {name:"Encourager",icon:"💌",detail:"Share 5 updates with your bestie",earned:mySharedPostCount>=5},
-    {name:"Faithful Friend",icon:"💜",detail:"Share 10 updates together",earned:mySharedPostCount>=10}
+  const partnerSharedPostCount = bestieUpdates.length - mySharedPostCount;
+  const makeAchievementBadges = (checkins, posts) => [
+    {name:"First Check-in",icon:"🌱",detail:"Share your first challenge reflection",earned:checkins>=1},
+    {name:"Bible Explorer",icon:"📖",detail:"Log 3 Bible reading check-ins",earned:checkins>=3},
+    {name:"Seven-Day Finisher",icon:"🏆",detail:"Complete 7 personal check-ins",earned:checkins>=7},
+    {name:"Encourager",icon:"💌",detail:"Share 5 updates with your bestie",earned:posts>=5},
+    {name:"Faithful Friend",icon:"💜",detail:"Share 10 updates together",earned:posts>=10}
   ];
+  const myAchievementBadges = makeAchievementBadges(myChallengeDays,mySharedPostCount);
+  const partnerAchievementBadges = makeAchievementBadges(partnerChallengeDays,partnerSharedPostCount);
   const profileThemes = [
     {id:"lavender",name:"Lavender",colors:["#f0e7ff","#d8c3f5"]},
     {id:"ocean",name:"Ocean",colors:["#dff5ff","#a9d9ed"]},
@@ -707,6 +710,8 @@ export default function Home() {
               <div className="bestie-badge-collection">
                 <div className="section-head"><div><p className="eyebrow">YOUR COLLECTION</p><h3>Achievement badges 🏅</h3></div><span className="count">{myAchievementBadges.filter(item=>item.earned).length}/{myAchievementBadges.length}</span></div>
                 <div className="bestie-badge-grid">{myAchievementBadges.map(item=><div key={item.name} className={item.earned?"earned":""}><span>{item.earned?item.icon:"🔒"}</span><strong>{item.name}</strong><small>{item.detail}</small><b>{item.earned?"UNLOCKED":"LOCKED"}</b></div>)}</div>
+                <div className="section-head bestie-partner-badge-head"><div><p className="eyebrow">BESTIE'S COLLECTION</p><h3>{bestieProfiles.find(item=>item.user_id!==session.user.id)?.display_name || "Your bestie"} 🏅</h3></div><span className="count">{partnerAchievementBadges.filter(item=>item.earned).length}/{partnerAchievementBadges.length}</span></div>
+                <div className="bestie-badge-grid">{partnerAchievementBadges.map(item=><div key={item.name} className={item.earned?"earned":""}><span>{item.earned?item.icon:"🔒"}</span><strong>{item.name}</strong><small>{item.detail}</small><b>{item.earned?"UNLOCKED":"LOCKED"}</b></div>)}</div>
               </div>
               <button type="submit" disabled={bestieBusy || !profileName.trim()}>{bestieBusy?"Saving...":"Save my profile"}</button>
             </form>
