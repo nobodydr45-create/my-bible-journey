@@ -183,6 +183,11 @@ export default function Home() {
   });
   const bestieTogetherDays=bestieActivityWeek.filter(day=>day.mine&&day.partner).length;
   const bestieActiveDays=bestieActivityWeek.filter(day=>day.mine||day.partner).length;
+  const bestieMilestones=[{days:3,name:"Growing Together",icon:"🌱",reward:"First shared activity milestone"},{days:7,name:"One Week Strong",icon:"🔥",reward:"A full week of showing up"},{days:14,name:"Faithful Friends",icon:"💜",reward:"Two weeks of shared encouragement"},{days:30,name:"Unstoppable Duo",icon:"🏆",reward:"30 days of shared activity"}];
+  const bestieRecordedActivityDays=[...new Set(bestieUpdates.map(item=>{const d=new Date(item.created_at);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}))].length;
+  const bestieUnlockedMilestones=bestieMilestones.filter(item=>bestieRecordedActivityDays>=item.days);
+  const bestieNextMilestone=bestieMilestones.find(item=>bestieRecordedActivityDays<item.days)||null;
+  const bestieMilestoneProgress=bestieNextMilestone?Math.min(100,Math.round(bestieRecordedActivityDays/bestieNextMilestone.days*100)):100;
   async function shareBestieChallenge() {
     if (!bestieConnection || !session || !supabase) return;
     setBestieBusy(true); setBestieStatus("");
@@ -663,6 +668,15 @@ export default function Home() {
             <div className="bestie-calendar-legend"><span><i className="you active"/> You</span><span><i className="partner active"/> Bestie</span></div>
             <div className="bestie-calendar-summary"><div><strong>{bestieActiveDays}</strong><small>Active days</small></div><div><strong>{bestieTogetherDays}</strong><small>Days together</small></div><div><strong>{bestieUpdates.length}</strong><small>Recent shared posts</small></div></div>
             <small className="bestie-calendar-note">Based on the latest shared updates available in your Bestie space.</small>
+          </div>
+          <div className="bestie-milestone-card">
+            <div className="bestie-milestone-sparkle" aria-hidden="true">✦ ✧ ✦</div>
+            <div className="section-head"><div><p className="eyebrow">LITTLE WINS, BIG GROWTH</p><h3>Milestone celebrations 🎉</h3></div><span className="count">{bestieRecordedActivityDays} days</span></div>
+            {bestieUnlockedMilestones.length>0 ? <div className="bestie-milestone-celebration"><span className="bestie-milestone-trophy">🎊</span><div><strong>{bestieUnlockedMilestones[bestieUnlockedMilestones.length-1].name} unlocked!</strong><p>{bestieUnlockedMilestones[bestieUnlockedMilestones.length-1].reward}. Keep encouraging each other!</p></div></div> : <p className="bestie-milestone-intro">Your first reward is waiting. Every shared update helps you get there.</p>}
+            <div className="bestie-milestone-track"><span style={{width:bestieMilestoneProgress+"%"}} /></div>
+            <p className="bestie-milestone-next">{bestieNextMilestone ? bestieNextMilestone.days-bestieRecordedActivityDays+" more active "+(bestieNextMilestone.days-bestieRecordedActivityDays===1?"day":"days")+" to unlock "+bestieNextMilestone.name+" "+bestieNextMilestone.icon : "All four milestones unlocked. You two are a brilliant team! 💜"}</p>
+            <div className="bestie-milestone-rewards">{bestieMilestones.map(item=><div key={item.days} className={bestieRecordedActivityDays>=item.days?"unlocked":""}><span>{item.icon}</span><strong>{item.days} days</strong><small>{item.name}</small><b>{bestieRecordedActivityDays>=item.days?"UNLOCKED":"LOCKED"}</b></div>)}</div>
+            <small className="bestie-calendar-note">Milestones count distinct dates with shared activity in the latest 50 updates available in your Bestie space.</small>
           </div>
           <div className="bestie-weekly-card">
             <div className="section-head"><div><p className="eyebrow">THIS WEEK</p><h3>Shared spiritual goals 🎯</h3></div></div>
