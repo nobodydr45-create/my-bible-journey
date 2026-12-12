@@ -438,3 +438,21 @@ button:hover,.bible-open:hover{background:#365d75}
 @keyframes bestieBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.bestie-milestone-sparkle,.bestie-milestone-trophy,.bestie-milestone-celebration,.bestie-milestone-rewards>div.unlocked{animation:none}}
 @media(max-width:390px){.bestie-milestone-card{padding:14px}.bestie-milestone-rewards{gap:4px}.bestie-milestone-rewards>div{padding:8px 2px}.bestie-milestone-rewards small{font-size:7px}}
+
+/* Bestie personal profiles */
+.bestie-profile-card{margin:18px 0;padding:18px;border:1px solid rgba(166,134,212,.25);border-radius:21px;background:linear-gradient(145deg,rgba(166,134,212,.10),rgba(108,159,190,.07))}
+.bestie-profile-card .section-head h3{margin:0}
+.bestie-profile-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.bestie-profile-preview{display:grid;justify-items:center;gap:6px;padding:14px 8px;border:1px solid rgba(108,159,190,.25);border-radius:16px;background:rgba(255,255,255,.62);text-align:center;min-width:0}
+.bestie-profile-preview.partner{border-color:rgba(166,134,212,.3)}
+.bestie-profile-avatar{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:rgba(108,159,190,.13);font-size:29px}
+.bestie-profile-preview.partner .bestie-profile-avatar{background:rgba(166,134,212,.15)}
+.bestie-profile-preview strong{font-size:13px;overflow-wrap:anywhere}
+.bestie-profile-preview small{font-size:10px;color:var(--muted,#999)}
+.bestie-profile-form{display:grid;gap:12px}
+.bestie-profile-form label{display:grid;gap:7px;font-size:12px;font-weight:700}
+.bestie-profile-form input{width:100%;min-width:0;padding:12px;border:1px solid var(--line,rgba(150,140,170,.25));border-radius:12px;background:rgba(255,255,255,.75);color:inherit;font:inherit}
+.bestie-avatar-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.bestie-avatar-picker button{min-width:0;padding:9px 2px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:12px;background:rgba(255,255,255,.55);font-size:22px}
+.bestie-avatar-picker button.selected{border:2px solid #9b7bc4;background:rgba(166,134,212,.18);transform:translateY(-2px)}
+@media(max-width:390px){.bestie-profile-card{padding:13px}.bestie-avatar-picker{gap:5px}.bestie-avatar-picker button{font-size:19px;padding:8px 1px}}
