@@ -374,3 +374,17 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-challenge-track{height:9px;border-radius:99px;background:rgba(140,130,160,.2);overflow:hidden}
 .bestie-challenge-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9871e8,#d08bdb);transition:width .25s ease}
 .challenge-reading{display:block;margin-top:10px}
+
+
+.bestie-achievements,.bestie-weekly-card{margin:18px 0;padding:18px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:20px;background:var(--surface-soft,rgba(130,120,150,.06))}
+.bestie-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.bestie-score-grid>div{padding:13px 8px;border-radius:14px;background:rgba(150,130,180,.1);text-align:center}
+.bestie-score-grid strong,.bestie-score-grid small{display:block}
+.bestie-score-grid strong{font-size:23px}
+.bestie-score-grid small{font-size:10px;color:var(--muted,#999);margin-top:3px}
+.bestie-badges{display:flex;flex-wrap:wrap;gap:7px}
+.bestie-badges span{padding:7px 10px;border-radius:99px;background:rgba(140,130,150,.1);color:var(--muted,#999);font-size:11px;border:1px solid transparent}
+.bestie-badges span.earned{background:rgba(150,115,225,.16);border-color:rgba(150,115,225,.35);color:var(--text,#fff)}
+.bestie-weekly-goal{padding:12px 0;border-top:1px solid var(--line,rgba(150,140,170,.2))}
+.bestie-weekly-goal small{color:var(--muted,#999);font-size:11px}
+.bestie-weekly-goal p{white-space:pre-wrap;line-height:1.55;font-size:13px;margin:6px 0 0}
