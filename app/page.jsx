@@ -93,6 +93,10 @@ export default function Home() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
   const [quizBest, setQuizBest] = useState({});
+  const [assistantPassage, setAssistantPassage] = useState("");
+  const [assistantFocus, setAssistantFocus] = useState("Understand the passage");
+  const [assistantReady, setAssistantReady] = useState(false);
+
 
 
 
@@ -441,6 +445,34 @@ export default function Home() {
           <label>Answer / back of card<textarea rows={2} value={newCardAnswer} onChange={e=>setNewCardAnswer(e.target.value)} placeholder="Write the answer in your own words..." /></label>
           <button type="submit" disabled={!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim()}>Add memory card</button>
         </form>
+      </section>
+
+      <section className="panel study-assistant">
+        <p className="eyebrow">THINK DEEPLY • APPLY PERSONALLY</p>
+        <h2>Bible study assistant</h2>
+        <p className="muted plan-intro">A guided study companion to help you think through a passage, prepare thoughtful answers, and find practical lessons. It uses study prompts, not AI-generated Bible explanations.</p>
+        <form className="study-form" onSubmit={e=>{e.preventDefault();if(assistantPassage.trim())setAssistantReady(true);}}>
+          <label>Bible passage<input value={assistantPassage} onChange={e=>{setAssistantPassage(e.target.value);setAssistantReady(false);}} placeholder="e.g. Psalm 37:1-11" required /></label>
+          <label>What would you like to focus on?
+            <select value={assistantFocus} onChange={e=>{setAssistantFocus(e.target.value);setAssistantReady(false);}}>
+              <option>Understand the passage</option>
+              <option>Find practical lessons</option>
+              <option>Learn about Jehovah</option>
+              <option>Prepare a meeting comment</option>
+              <option>Find encouragement</option>
+            </select>
+          </label>
+          <button type="submit">Build my study guide</button>
+        </form>
+        {assistantReady&&<div className="assistant-guide">
+          <div className="assistant-guide-head"><span>YOUR STUDY GUIDE</span><strong>{assistantPassage.trim()}</strong></div>
+          <ol>
+            {(assistantFocus==="Understand the passage"?["What is happening in this passage? Notice who is speaking, who is involved, and the surrounding context.","Which words or ideas are repeated or especially important?","How does this passage fit with the verses before and after it?","What question would you like to research further?"]:assistantFocus==="Find practical lessons"?["What principle or lesson can you identify?","How could this lesson affect a decision you make?","How could you apply it at home, at work, or in the congregation?","What is one specific action you can take this week?"]:assistantFocus==="Learn about Jehovah"?["What does this passage reveal about Jehovah's qualities, feelings, or ways?","What does his response or action teach you about him?","How can this knowledge strengthen your trust in him?","How could you imitate the quality you noticed?"]:assistantFocus==="Prepare a meeting comment"?["What is the main point of the passage?","How would you explain that point briefly in your own words?","What practical example or application could make your comment helpful?","Can you express your comment clearly in 20 to 30 seconds?"]:["What comforting thought can you draw from this passage?","What does it show about the support Jehovah gives?","How could this verse encourage someone facing a difficult situation?","What thought would you like to remember today?"]).map((q,i)=><li key={i}>{q}</li>)}
+          </ol>
+          <label>Your thoughts and answers<textarea id="assistant-notes" rows={5} placeholder="Write your answers here. Be specific and use your own words." /></label>
+          <button type="button" onClick={async()=>{const notesText=document.getElementById("assistant-notes")?.value||"";const fullNotes="Guided Bible study • "+assistantFocus+"\n\n"+notesText;const entry={id:crypto.randomUUID(),passage:assistantPassage.trim(),date:new Date().toISOString().slice(0,10),notes:fullNotes};const next=[entry,...entries];saveLocal(next);if(session&&supabase){setSaving(true);const {error}=await supabase.from("study_entries").insert({id:entry.id,user_id:session.user.id,passage:entry.passage,study_date:entry.date,notes:entry.notes});setAuthMessage(error?"Saved on this device, but cloud sync failed: "+error.message:"Study guide saved and synced.");setSaving(false);}else setAuthMessage("Study guide saved in your study history on this device.");}}>Save to my study journal</button>
+        </div>}
+        <p className="bible-footnote">Tip: Read the cited verses in your Bible, compare the context, and write answers in your own words.</p>
       </section>
 
       <section className="panel bible-quiz">
