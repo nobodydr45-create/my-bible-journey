@@ -39,3 +39,36 @@ with check (auth.uid() = user_id);
 -- restricts every operation to rows owned by the current user.
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on table public.study_entries to authenticated;
+
+
+-- Personal Bible journey data: bookmarks, reading progress and meeting notes.
+create table if not exists public.user_study_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  bookmarks jsonb not null default '[]'::jsonb,
+  read_chapters jsonb not null default '[]'::jsonb,
+  meeting_records jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_study_data enable row level security;
+
+drop policy if exists "Users can read their own Bible journey data" on public.user_study_data;
+create policy "Users can read their own Bible journey data"
+on public.user_study_data for select
+to authenticated
+using (auth.uid() = user_id);
+
+drop policy if exists "Users can create their own Bible journey data" on public.user_study_data;
+create policy "Users can create their own Bible journey data"
+on public.user_study_data for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own Bible journey data" on public.user_study_data;
+create policy "Users can update their own Bible journey data"
+on public.user_study_data for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+grant select, insert, update on table public.user_study_data to authenticated;
