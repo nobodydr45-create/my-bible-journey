@@ -259,3 +259,26 @@ button:hover,.bible-open:hover{background:#365d75}
 .timer-actions button{min-width:125px}
 .timer-finish{max-width:430px;margin:18px auto;padding:13px 15px;border:1px solid #d5e9df;border-radius:14px;background:#eff8f3;color:#315f4b;font-size:12px;line-height:1.6}
 .study-timer .bible-footnote{text-align:center;margin-top:20px}
+
+
+/* Personal research notebook */
+.research-notebook{max-width:760px;margin-left:auto;margin-right:auto}
+.research-notebook>.tool-back{display:flex;width:max-content}
+.research-notebook>h2{margin:5px 0 8px}
+.research-notebook>.muted{line-height:1.65;max-width:600px}
+.research-form{display:grid;gap:13px;margin:22px 0;padding:18px;border:1px solid #e5e7eb;border-radius:17px;background:#fafbfb}
+.research-form label{display:grid;gap:7px;font-size:12px;font-weight:800;color:#374151}
+.research-form input,.research-form textarea,.research-saved>input{width:100%;padding:12px 13px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#202123;font:inherit;font-size:13px}
+.research-form textarea{resize:vertical;line-height:1.55}
+.research-form button{justify-self:start;padding:12px 17px}
+.research-saved{display:grid;gap:12px;margin-top:25px}
+.research-saved .section-head{align-items:center}
+.research-saved .section-head h3{margin:0;font-size:18px}
+.research-item{padding:16px;border:1px solid #e5e7eb;border-radius:15px;background:#fff}
+.research-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.research-item-head small{color:#7b8790;font-size:10px}
+.research-item-head h4{margin:4px 0 0;font-size:16px}
+.research-item-head button{padding:7px 10px;font-size:10px}
+.research-item p{display:grid;gap:4px;margin:13px 0 0;color:#4b5563;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.research-item p strong{color:#365d75;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:520px){.research-form{padding:14px}.research-item{padding:13px}}
