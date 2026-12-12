@@ -282,3 +282,36 @@ button:hover,.bible-open:hover{background:#365d75}
 .research-item p{display:grid;gap:4px;margin:13px 0 0;color:#4b5563;font-size:12px;line-height:1.6;white-space:pre-wrap}
 .research-item p strong{color:#365d75;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
 @media(max-width:520px){.research-form{padding:14px}.research-item{padding:13px}}
+
+
+/* Weekly study planner */
+.weekly-planner{max-width:780px;margin-left:auto;margin-right:auto}
+.weekly-planner>.tool-back{display:flex;width:max-content}
+.weekly-planner>h2{margin:5px 0 8px}
+.weekly-planner>.muted{line-height:1.65}
+.planner-add{display:grid;gap:12px;margin:20px 0;padding:17px;border:1px solid #e5e7eb;border-radius:16px;background:#fafbfb}
+.planner-add label{display:grid;gap:7px;font-size:12px;font-weight:800;color:#374151}
+.planner-add input{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#202123;font:inherit;font-size:13px}
+.planner-add button{justify-self:start;padding:11px 16px}
+.planner-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 10px}
+.planner-summary>div{display:grid;gap:4px;padding:13px 9px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;text-align:center}
+.planner-summary strong{font-size:21px;color:#365d75}
+.planner-summary small{font-size:10px;color:#77838c}
+.planner-progress{height:8px;overflow:hidden;border-radius:99px;background:#edf0f2}
+.planner-progress span{display:block;height:100%;border-radius:99px;background:#52758b;transition:width .2s}
+.planner-week{display:grid;gap:10px;margin-top:20px}
+.planner-day{padding:14px;border:1px solid #e5e7eb;border-radius:15px;background:#fff}
+.planner-day-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.planner-day-head>div{display:grid;gap:3px}
+.planner-day-head small{font-size:10px;color:#7b8790;text-transform:uppercase;letter-spacing:.7px}
+.planner-day-head strong{font-size:15px}
+.planner-day-head>span{padding:5px 9px;border-radius:99px;background:#edf3f6;color:#365d75;font-size:10px;font-weight:800}
+.planner-empty{margin:0;padding:7px 0;color:#a0a7ae;font-size:11px}
+.planner-task{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f0f1f2}
+.planner-task label{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:#374151}
+.planner-task input{width:17px;height:17px;accent-color:#52758b;flex:0 0 auto}
+.planner-task label span{overflow-wrap:anywhere}
+.planner-task.completed label span{text-decoration:line-through;color:#9aa2a9}
+.planner-task button{width:28px;height:28px;padding:0;border-radius:9px;font-size:17px;flex:0 0 auto}
+@media(min-width:620px){.planner-add{grid-template-columns:1.4fr 1fr auto;align-items:end}.planner-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.planner-add{padding:14px}.planner-summary strong{font-size:18px}}
