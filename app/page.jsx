@@ -176,7 +176,7 @@ export default function Home() {
       if (data?.status === "pending" && data.owner_id === session.user.id) setBestieInviteCode(data.invite_code);
       if (data?.status === "connected") {
         const { data: updates, error: updateError } = await supabase.from("bestie_shared_updates")
-          .select("id, author_id, kind, content, created_at").eq("connection_id", data.id)
+          .select("id, author_id, update_type, content, created_at").eq("connection_id", data.id)
           .order("created_at", { ascending: false }).limit(50);
         if (!active) return;
         if (!updateError) setBestieUpdates(updates || []);
@@ -417,7 +417,7 @@ export default function Home() {
       const { data: connection } = await supabase.from("bestie_connections").select("*").eq("id", data).maybeSingle();
       setBestieConnection(connection || null); setBestieInviteCode("");
       if (connection) {
-        const { data: updates } = await supabase.from("bestie_shared_updates").select("id, author_id, kind, content, created_at").eq("connection_id", connection.id).order("created_at", { ascending: false }).limit(50);
+        const { data: updates } = await supabase.from("bestie_shared_updates").select("id, author_id, update_type, content, created_at").eq("connection_id", connection.id).order("created_at", { ascending: false }).limit(50);
         setBestieUpdates(updates || []);
       }
       setBestieStatus("You're connected! Your shared space is ready.");
@@ -430,8 +430,8 @@ export default function Home() {
     if (!bestieConnection || !bestieMessage.trim() || !session || !supabase) return;
     setBestieBusy(true);
     const { data, error } = await supabase.from("bestie_shared_updates").insert({
-      connection_id: bestieConnection.id, author_id: session.user.id, kind: bestieKind, content: bestieMessage.trim()
-    }).select("id, author_id, kind, content, created_at").single();
+      connection_id: bestieConnection.id, author_id: session.user.id, update_type: bestieKind, content: bestieMessage.trim()
+    }).select("id, author_id, update_type, content, created_at").single();
     if (error) setBestieStatus("Could not share that update. Please try again.");
     else { setBestieUpdates(prev => [data, ...prev]); setBestieMessage(""); setBestieStatus("Shared with your bestie!"); }
     setBestieBusy(false);
@@ -594,7 +594,7 @@ export default function Home() {
             <button type="submit" disabled={bestieBusy || !bestieMessage.trim()}>{bestieBusy?"Sharing...":"Share with my bestie"}</button>
           </form>
           <div className="bestie-feed"><div className="section-head"><div><p className="eyebrow">YOUR SHARED SPACE</p><h3>Updates</h3></div><span className="count">{bestieUpdates.length}</span></div>
-            {bestieUpdates.length ? bestieUpdates.map(item=><article className="bestie-post" key={item.id}><small>{item.author_id===session.user.id?"You":"Your bestie"} · {item.kind==="shared_goal"?"Shared goal":item.kind==="reading_plan"?"Reading plan":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your shared space is ready. Send your first encouragement!</p>}
+            {bestieUpdates.length ? bestieUpdates.map(item=><article className="bestie-post" key={item.id}><small>{item.author_id===session.user.id?"You":"Your bestie"} · {item.update_type==="shared_goal"?"Shared goal":item.update_type==="reading_plan"?"Reading plan":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your shared space is ready. Send your first encouragement!</p>}
           </div>
         </> : <>
           {bestieConnection?.status === "pending" && bestieConnection.owner_id === session.user.id ? <div className="bestie-invite"><strong>Your invite code</strong><div className="bestie-code">{bestieInviteCode || bestieConnection.invite_code}</div><p>Send this code privately to your bestie. They must sign in to their own account and enter it below.</p><button type="button" className="secondary" onClick={()=>{navigator.clipboard?.writeText(bestieInviteCode || bestieConnection.invite_code);setBestieStatus("Invite code copied.");}}>Copy invite code</button></div>
