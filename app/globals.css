@@ -240,3 +240,22 @@ button:hover,.bible-open:hover{background:#365d75}
 .tool-back:hover{background:#eef4f7;border-color:#cbdde6}
 .account-option-group .option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:620px){.account-option-group .option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Focused Bible study timer */
+.study-timer{max-width:680px;margin-left:auto;margin-right:auto;text-align:center;background:linear-gradient(160deg,#fff 0%,#f3f7f9 100%)}
+.study-timer>.tool-back{display:flex;width:max-content}
+.study-timer>.eyebrow{text-align:center}
+.study-timer>h2{margin:5px 0 8px;text-align:center}
+.study-timer>.muted{max-width:440px;margin:0 auto;text-align:center;line-height:1.65}
+.timer-face{display:grid;place-items:center;gap:8px;margin:25px auto 18px;padding:27px 15px;width:min(100%,360px);min-height:190px;border:1px solid #dce6eb;border-radius:26px;background:#fff;box-shadow:0 8px 28px rgba(45,73,88,.06)}
+.timer-face strong{font-family:'Space Grotesk',sans-serif;font-size:clamp(52px,14vw,76px);letter-spacing:-3px;line-height:1;color:#365d75;font-variant-numeric:tabular-nums}
+.timer-face span{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#7b8b95}
+.timer-presets{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0}
+.timer-preset{padding:9px 15px;border:1px solid #dce4e8;border-radius:999px;background:#fff;color:#4b6472;font-size:11px;font-weight:800}
+.timer-preset.active{background:#eaf1f5;border-color:#9bb7c7;color:#365d75}
+.timer-preset:disabled{opacity:.55;cursor:not-allowed}
+.timer-actions{display:flex;justify-content:center;gap:10px;margin:15px 0}
+.timer-actions button{min-width:125px}
+.timer-finish{max-width:430px;margin:18px auto;padding:13px 15px;border:1px solid #d5e9df;border-radius:14px;background:#eff8f3;color:#315f4b;font-size:12px;line-height:1.6}
+.study-timer .bible-footnote{text-align:center;margin-top:20px}
