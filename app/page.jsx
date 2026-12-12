@@ -24,9 +24,21 @@ export default function Home() {
   const [selectedBook, setSelectedBook] = useState("Genesis");
   const [selectedChapter, setSelectedChapter] = useState("1");
   const [readChapters, setReadChapters] = useState([]);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [bookmarkNote, setBookmarkNote] = useState("");
+  const [meetingDate, setMeetingDate] = useState(new Date().toISOString().slice(0, 10));
+  const [meetingTitle, setMeetingTitle] = useState("");
+  const [meetingScripture, setMeetingScripture] = useState("");
+  const [meetingNotes, setMeetingNotes] = useState("");
+  const [meetingRecords, setMeetingRecords] = useState([]);
+
 
 
   useEffect(() => {
+    const savedBookmarks = localStorage.getItem("bible-bookmarks");
+    const savedMeetings = localStorage.getItem("bible-meeting-prep");
+    if (savedBookmarks) { try { setBookmarks(JSON.parse(savedBookmarks)); } catch { localStorage.removeItem("bible-bookmarks"); } }
+    if (savedMeetings) { try { setMeetingRecords(JSON.parse(savedMeetings)); } catch { localStorage.removeItem("bible-meeting-prep"); } }
     const savedRead = localStorage.getItem("bible-read-chapters");
     if (savedRead) { try { setReadChapters(JSON.parse(savedRead)); } catch { localStorage.removeItem("bible-read-chapters"); } }
     const saved = localStorage.getItem("bible-study-entries");
