@@ -159,6 +159,7 @@ export default function Home() {
   const [bestieJoinCode, setBestieJoinCode] = useState("");
   const [bestieMessage, setBestieMessage] = useState("");
   const [bestieKind, setBestieKind] = useState("encouragement");
+  const [bestieFilter, setBestieFilter] = useState("all");
   const [bestieStatus, setBestieStatus] = useState("");
   const [bestieBusy, setBestieBusy] = useState(false);
 
@@ -588,13 +589,24 @@ export default function Home() {
         {!session ? <div className="bestie-locked"><strong>Sign in to get started</strong><p>Create your own account, then invite your bestie to create a separate account and join you.</p><a className="bible-open" href="#account">Go to account &amp; sync</a></div>
         : bestieConnection?.status === "connected" ? <>
           <div className="bestie-connected"><span>💜</span><div><strong>Your bestie space is connected</strong><small>Only the two connected accounts can see shared posts.</small></div></div>
+          <div className="bestie-starters">
+            <div><strong>Quick starters</strong><small>Tap one to shape your next shared update.</small></div>
+            <div className="bestie-starter-actions">
+              <button type="button" onClick={()=>{setBestieKind("encouragement");setBestieMessage("A little encouragement for today: ");}}>💜 Encourage</button>
+              <button type="button" onClick={()=>{setBestieKind("shared_goal");setBestieMessage("Our shared goal this week: \nHow we can support each other: ");}}>🎯 Set a goal</button>
+              <button type="button" onClick={()=>{setBestieKind("reading_plan");setBestieMessage("Today's Bible reading: \nOne thing I learned: \nA thought to share: ");}}>📖 Reading check-in</button>
+            </div>
+          </div>
           <form className="bestie-compose" onSubmit={postBestieUpdate}>
             <label>Share something together<select value={bestieKind} onChange={e=>setBestieKind(e.target.value)}><option value="encouragement">Words of encouragement</option><option value="shared_goal">A shared spiritual goal</option><option value="reading_plan">Bible reading plan update</option></select></label>
             <label>Your message<textarea rows="3" value={bestieMessage} onChange={e=>setBestieMessage(e.target.value)} placeholder="Encourage your bestie or share a goal..." required /></label>
             <button type="submit" disabled={bestieBusy || !bestieMessage.trim()}>{bestieBusy?"Sharing...":"Share with my bestie"}</button>
           </form>
           <div className="bestie-feed"><div className="section-head"><div><p className="eyebrow">YOUR SHARED SPACE</p><h3>Updates</h3></div><span className="count">{bestieUpdates.length}</span></div>
-            {bestieUpdates.length ? bestieUpdates.map(item=><article className="bestie-post" key={item.id}><small>{item.author_id===session.user.id?"You":"Your bestie"} · {item.update_type==="shared_goal"?"Shared goal":item.update_type==="reading_plan"?"Reading plan":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your shared space is ready. Send your first encouragement!</p>}
+            <div className="bestie-filters" aria-label="Filter shared updates">
+              {[["all","Everything"],["encouragement","Encouragement"],["shared_goal","Goals"],["reading_plan","Reading"]].map(([value,label])=><button type="button" key={value} className={bestieFilter===value?"active":""} aria-pressed={bestieFilter===value} onClick={()=>setBestieFilter(value)}>{label}</button>)}
+            </div>
+            {bestieUpdates.filter(item=>bestieFilter==="all" || item.update_type===bestieFilter).length ? bestieUpdates.filter(item=>bestieFilter==="all" || item.update_type===bestieFilter).map(item=><article className="bestie-post" key={item.id}><small>{item.author_id===session.user.id?"You":"Your bestie"} · {item.update_type==="shared_goal"?"Shared goal":item.update_type==="reading_plan"?"Reading plan":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">{bestieUpdates.length ? "Nothing in this category yet. Share the first update!" : "Your shared space is ready. Send your first encouragement!"}</p>}
           </div>
         </> : <>
           {bestieConnection?.status === "pending" && bestieConnection.owner_id === session.user.id ? <div className="bestie-invite"><strong>Your invite code</strong><div className="bestie-code">{bestieInviteCode || bestieConnection.invite_code}</div><p>Send this code privately to your bestie. They must sign in to their own account and enter it below.</p><button type="button" className="secondary" onClick={()=>{navigator.clipboard?.writeText(bestieInviteCode || bestieConnection.invite_code);setBestieStatus("Invite code copied.");}}>Copy invite code</button></div>
