@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "My Bible Journey",
+  "short_name": "Bible Journey",
+  "description": "Your personal New World Translation Bible study companion.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f6f0",
+  "theme_color": "#315b48",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
