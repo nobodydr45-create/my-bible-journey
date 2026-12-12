@@ -91,12 +91,29 @@ export default function Home() {
           if (uploadError) throw uploadError;
           cloudEntries.push(...pendingLocal);
         }
+        let extraDataMessage = "";
+        const { data: journeyData, error: journeyError } = await supabase
+          .from("user_study_data")
+          .select("bookmarks, read_chapters, meeting_records")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+        if (journeyError) {
+          extraDataMessage = " Study tools are still saved on this device. Run the latest database setup in Supabase to enable cloud backup.";
+        } else if (journeyData) {
+          setBookmarks(Array.isArray(journeyData.bookmarks) ? journeyData.bookmarks : []);
+          setReadChapters(Array.isArray(journeyData.read_chapters) ? journeyData.read_chapters : []);
+          setMeetingRecords(Array.isArray(journeyData.meeting_records) ? journeyData.meeting_records : []);
+          localStorage.setItem("bible-bookmarks", JSON.stringify(journeyData.bookmarks || []));
+          localStorage.setItem("bible-read-chapters", JSON.stringify(journeyData.read_chapters || []));
+          localStorage.setItem("bible-meeting-prep", JSON.stringify(journeyData.meeting_records || []));
+        }
+
         if (active) {
           cloudEntries.sort((a, b) => b.date.localeCompare(a.date));
           setEntries(cloudEntries);
           localStorage.setItem("bible-study-entries", JSON.stringify(cloudEntries));
           setCloudReady(true);
-          setAuthMessage("Your study history is synced with the cloud.");
+          setAuthMessage("Your study history is synced with the cloud." + extraDataMessage);
         }
       } catch (error) {
         if (active) {
@@ -117,6 +134,24 @@ export default function Home() {
       controller.abort();
     };
   }, [session]);
+
+  useEffect(() => {
+    if (!session || !supabase || !cloudReady) return;
+    localStorage.setItem("bible-bookmarks", JSON.stringify(bookmarks));
+    localStorage.setItem("bible-read-chapters", JSON.stringify(readChapters));
+    localStorage.setItem("bible-meeting-prep", JSON.stringify(meetingRecords));
+    const saveJourneyData = async () => {
+      const { error } = await supabase.from("user_study_data").upsert({
+        user_id: session.user.id,
+        bookmarks,
+        read_chapters: readChapters,
+        meeting_records: meetingRecords,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+      if (error) setAuthMessage("Your study history is synced, but Bible tools cloud backup failed: " + error.message);
+    };
+    saveJourneyData();
+  }, [session, cloudReady, bookmarks, readChapters, meetingRecords]);
 
   function saveLocal(next) {
     setEntries(next);
