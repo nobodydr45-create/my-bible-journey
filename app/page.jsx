@@ -67,6 +67,8 @@ export default function Home() {
   const [newCardAnswer, setNewCardAnswer] = useState("");
   const [spiritualGoals, setSpiritualGoals] = useState([]);
   const [newGoal, setNewGoal] = useState("");
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
 
 
 
@@ -309,6 +311,16 @@ export default function Home() {
     }
   }
 
+  const activityDates = new Set([...entries.map(item => item.date), ...meetingRecords.map(item => item.date)].filter(Boolean));
+  const calendarYear = calendarMonth.getFullYear();
+  const calendarMonthIndex = calendarMonth.getMonth();
+  const calendarDays = new Date(calendarYear, calendarMonthIndex + 1, 0).getDate();
+  const calendarOffset = new Date(calendarYear, calendarMonthIndex, 1).getDay();
+  const calendarCells = [...Array(calendarOffset).fill(null), ...Array.from({length: calendarDays}, (_, i) => i + 1)];
+  const selectedDayEntries = entries.filter(item => item.date === selectedCalendarDate);
+  const selectedDayMeetings = meetingRecords.filter(item => item.date === selectedCalendarDate);
+  const monthLabel = calendarMonth.toLocaleDateString(undefined, {month:"long", year:"numeric"});
+
   return (
     <main className="page">
       <header className="top">
@@ -343,6 +355,18 @@ export default function Home() {
           <article className="progress-tile"><span>🎯</span><strong>{completedGoals}/{spiritualGoals.length}</strong><small>Goals completed</small><small>{spiritualGoals.length ? "Keep moving forward" : "Add your first goal below"}</small></article>
           <article className="progress-tile"><span>🔖</span><strong>{bookmarks.length}</strong><small>Saved scriptures</small><small>Verses to revisit and reflect on</small></article>
         </div>
+      </section>
+
+      <section className="panel activity-calendar">
+        <div className="calendar-heading">
+          <div><p className="eyebrow">YOUR CONSISTENCY, IN COLOUR</p><h2>Activity calendar</h2><p className="muted">Every dot is a moment you made time for your faith.</p></div>
+          <div className="calendar-nav"><button type="button" className="secondary" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex-1,1))}>‹</button><button type="button" className="secondary" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex+1,1))}>›</button></div>
+        </div>
+        <div className="calendar-month">{monthLabel}</div>
+        <div className="calendar-grid calendar-weekdays">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><span key={day}>{day}</span>)}</div>
+        <div className="calendar-grid">{calendarCells.map((day,index)=>{if(!day)return <span className="calendar-blank" key={"blank-"+index}/>;const key=calendarYear+"-"+String(calendarMonthIndex+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");const active=activityDates.has(key);const selected=selectedCalendarDate===key;const today=key===new Date().toISOString().slice(0,10);return <button type="button" key={key} className={["calendar-day",active?"has-activity":"",selected?"selected":"",today?"today":""].filter(Boolean).join(" ")} onClick={()=>setSelectedCalendarDate(key)}>{day}{active&&<i/>}</button>})}</div>
+        <div className="calendar-legend"><span><i/> Study or meeting activity</span><span>{activityDates.size} active dates overall</span></div>
+        <div className="calendar-detail"><strong>{new Date(selectedCalendarDate+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</strong><p>{selectedDayEntries.length} study {selectedDayEntries.length===1?"session":"sessions"} · {selectedDayMeetings.length} meeting {selectedDayMeetings.length===1?"record":"records"}</p>{[...selectedDayEntries.map(item=>item.passage),...selectedDayMeetings.map(item=>item.title)].map((item,index)=><small key={index}>✦ {item}</small>)}{!selectedDayEntries.length&&!selectedDayMeetings.length&&<small>No saved activity for this date yet. Your next small step can start here.</small>}</div>
       </section>
 
       <section className="panel daily-scripture">
