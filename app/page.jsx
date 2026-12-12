@@ -468,9 +468,8 @@ export default function Home() {
           <a className="app-option" href="#report"><span className="option-icon blue">▥</span><strong>Monthly report</strong><small>Review your spiritual activity each month.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#history"><span className="option-icon violet">▧</span><strong>Study history</strong><small>Return to your saved study sessions.</small><b>Open tool <i>↗</i></b></a>
         </div></div>
+        <div className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></div>
       </section>
-
-      <section className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></section>
 
       <section id="account" className="panel auth">
         <a className="tool-back" href="#home">← All tools</a>
