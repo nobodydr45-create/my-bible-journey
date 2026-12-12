@@ -16,17 +16,66 @@ export default function Home() {
   const [passage, setPassage] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
+  const [loadingEntries, setLoadingEntries] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [cloudReady, setCloudReady] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("bible-study-entries");
-    if (saved) setEntries(JSON.parse(saved));
+    if (saved) {
+      try { setEntries(JSON.parse(saved)); } catch { localStorage.removeItem("bible-study-entries"); }
+    }
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  function saveEntries(next) {
+  useEffect(() => {
+    if (!session || !supabase) {
+      setCloudReady(false);
+      return;
+    }
+    let active = true;
+    async function loadCloudEntries() {
+      setLoadingEntries(true);
+      const { data, error } = await supabase.from("study_entries")
+        .select("id, passage, study_date, notes, created_at")
+        .order("study_date", { ascending: false });
+      if (!active) return;
+      if (error) {
+        setAuthMessage("Cloud sync setup needed: " + error.message);
+      } else {
+        const cloudEntries = (data || []).map(row => ({
+          id: row.id, passage: row.passage, date: row.study_date, notes: row.notes || ""
+        }));
+        const local = JSON.parse(localStorage.getItem("bible-study-entries") || "[]");
+        const cloudIds = new Set(cloudEntries.map(entry => entry.id));
+        const pendingLocal = local.filter(entry => !cloudIds.has(entry.id));
+        if (pendingLocal.length) {
+          const { error: uploadError } = await supabase.from("study_entries").insert(
+            pendingLocal.map(entry => ({
+              id: entry.id, user_id: session.user.id, passage: entry.passage,
+              study_date: entry.date, notes: entry.notes || ""
+            }))
+          );
+          if (uploadError) setAuthMessage("Your older device entries could not sync yet: " + uploadError.message);
+          else cloudEntries.push(...pendingLocal);
+        }
+        if (active) {
+          cloudEntries.sort((a, b) => b.date.localeCompare(a.date));
+          setEntries(cloudEntries);
+          localStorage.setItem("bible-study-entries", JSON.stringify(cloudEntries));
+          setCloudReady(true);
+        }
+      }
+      if (active) setLoadingEntries(false);
+    }
+    loadCloudEntries();
+    return () => { active = false; };
+  }, [session]);
+
+  function saveLocal(next) {
     setEntries(next);
     localStorage.setItem("bible-study-entries", JSON.stringify(next));
   }
@@ -47,18 +96,36 @@ export default function Home() {
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
     setSession(null);
+    setCloudReady(false);
   }
 
-  function addEntry(event) {
+  async function addEntry(event) {
     event.preventDefault();
     if (!passage.trim()) return;
-    saveEntries([{ id: Date.now(), passage: passage.trim(), date, notes: notes.trim() }, ...entries]);
+    const entry = { id: crypto.randomUUID(), passage: passage.trim(), date, notes: notes.trim() };
+    const next = [entry, ...entries];
+    saveLocal(next);
     setPassage("");
     setNotes("");
+    if (session && supabase) {
+      setSaving(true);
+      const { error } = await supabase.from("study_entries").insert({
+        id: entry.id, user_id: session.user.id, passage: entry.passage,
+        study_date: entry.date, notes: entry.notes
+      });
+      if (error) setAuthMessage("Saved on this device, but cloud sync failed: " + error.message);
+      else setAuthMessage("Study session saved and synced.");
+      setSaving(false);
+    }
   }
 
-  function deleteEntry(id) {
-    saveEntries(entries.filter((entry) => entry.id !== id));
+  async function deleteEntry(id) {
+    const next = entries.filter(entry => entry.id !== id);
+    saveLocal(next);
+    if (session && supabase) {
+      const { error } = await supabase.from("study_entries").delete().eq("id", id);
+      if (error) setAuthMessage("Removed on this device, but cloud deletion failed: " + error.message);
+    }
   }
 
   return (
@@ -75,7 +142,7 @@ export default function Home() {
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
           {session && <button className="quiet" onClick={signOut}>Sign out</button>}
         </div>
-        {session ? <p className="muted">Signed in as {session.user.email}</p> : (
+        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Loading your saved studies…" : cloudReady ? "✓ Your study history is syncing with your account" : "Connecting to cloud storage…"}</p></> : (
           <form onSubmit={signIn} className="auth-form">
             <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required /></label>
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} /></label>
@@ -92,14 +159,15 @@ export default function Home() {
           <label>Bible passage<input value={passage} onChange={(e) => setPassage(e.target.value)} placeholder="e.g. Psalm 23:1-6" required /></label>
           <label>Study date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
           <label>What did you learn?<textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write your thoughts, lessons, and points to remember..." rows={4} /></label>
-          <button type="submit">Save study session</button>
+          <button type="submit" disabled={saving}>{saving ? "Syncing…" : "Save study session"}</button>
         </form>
+        {authMessage && session && <p className="notice sync-message">{authMessage}</p>}
       </section>
 
       <section className="journal">
         <div className="section-head"><div><p className="eyebrow">YOUR RECORD</p><h2>Study history</h2></div><span className="count">{entries.length} {entries.length === 1 ? "session" : "sessions"}</span></div>
         {entries.length === 0 ? <div className="empty"><span>📖</span><h3>Your journey starts here</h3><p>Your saved study sessions will appear here.</p></div> : (
-          <div className="entries">{entries.map((entry) => <article className="entry" key={entry.id}><div className="entry-top"><div><p className="entry-date">{entry.date}</p><h3>{entry.passage}</h3></div><button className="delete" onClick={() => deleteEntry(entry.id)} aria-label="Delete entry">Delete</button></div>{entry.notes && <p className="entry-notes">{entry.notes}</p>}</article>)}</div>
+          <div className="entries">{entries.map(entry => <article className="entry" key={entry.id}><div className="entry-top"><div><p className="entry-date">{entry.date}</p><h3>{entry.passage}</h3></div><button className="delete" onClick={() => deleteEntry(entry.id)} aria-label="Delete entry">Delete</button></div>{entry.notes && <p className="entry-notes">{entry.notes}</p>}</article>)}</div>
         )}
       </section>
       <footer>One day at a time. One lesson at a time. <span>✦</span></footer>
