@@ -177,9 +177,24 @@ export default function Home() {
   const [groupKind, setGroupKind] = useState("encouragement");
   const [groupStatus, setGroupStatus] = useState("");
   const [groupBusy, setGroupBusy] = useState(false);
+  const [groupChallengeLesson, setGroupChallengeLesson] = useState("");
 
   const bestieChallengeTitle = "7-Day Bible Reading Challenge";
   const bestieChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
+  const groupChallengeTitle = "7-Day Squad Bible Reading Challenge";
+  const groupChallengePlan = ["Genesis 1","Psalm 19","Proverbs 3","Matthew 5","Matthew 6","Luke 15","John 17"];
+  const groupChallengePrefix = "GROUP CHALLENGE CHECK-IN: " + groupChallengeTitle;
+  const groupChallengeActive = groupUpdates.some(item => item.update_type === "shared_goal" && item.content.startsWith("GROUP CHALLENGE: " + groupChallengeTitle));
+  const groupChallengeCheckins = groupUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith(groupChallengePrefix));
+  const groupChallengeDayCounts = groupChallengePlan.map((_, index) => groupChallengeCheckins.filter(item => item.content.includes("| DAY: " + (index + 1) + " |")).length);
+  const groupChallengeNextDay = groupChallengeDayCounts.findIndex(count => count === 0) + 1 || (groupChallengeDayCounts.every(count => count > 0) ? 8 : 1);
+  const groupChallengeParticipants = new Set(groupChallengeCheckins.map(item => item.author_id)).size;
+  const groupAchievementList = [
+    {title:"First steps",icon:"🌱",target:1,detail:"First group check-in"},
+    {title:"Growing together",icon:"🔥",target:3,detail:"3 shared check-ins"},
+    {title:"Faithful circle",icon:"💜",target:7,detail:"7 shared check-ins"},
+    {title:"Squad champions",icon:"🏆",target:14,detail:"14 shared check-ins"}
+  ];
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
   const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
   const bestieChallengeEntries = bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle));
@@ -374,6 +389,32 @@ export default function Home() {
       setActiveGroupId(data);
       setGroupStatus("You joined the Bible study group! 🎉");
     }
+    setGroupBusy(false);
+  }
+
+  async function startGroupChallenge() {
+    if (!session || !supabase || !activeGroupId || groupBusy || groupChallengeActive) return;
+    setGroupBusy(true);
+    const { data, error } = await supabase.from("bible_group_updates").insert({
+      group_id:activeGroupId, author_id:session.user.id, update_type:"shared_goal",
+      content:"GROUP CHALLENGE: " + groupChallengeTitle + "\\nA seven-day journey through selected Bible chapters. Everyone can check in and share one lesson."
+    }).select("id,group_id,author_id,update_type,content,created_at").single();
+    if (error) setGroupStatus("Could not start the group challenge. Please try again.");
+    else { setGroupUpdates(prev=>[data,...prev]); setGroupStatus("Your group challenge has started! Invite everyone to join. 🔥"); }
+    setGroupBusy(false);
+  }
+
+  async function checkInGroupChallenge() {
+    if (!session || !supabase || !activeGroupId || groupBusy || groupChallengeNextDay > 7 || !groupChallengeLesson.trim()) return;
+    const day = groupChallengeNextDay;
+    const reading = groupChallengePlan[day - 1];
+    setGroupBusy(true);
+    const content = groupChallengePrefix + " | DAY: " + day + " | READING: " + reading + "\\nLESSON: " + groupChallengeLesson.trim();
+    const { data, error } = await supabase.from("bible_group_updates").insert({
+      group_id:activeGroupId, author_id:session.user.id, update_type:"reading_plan", content
+    }).select("id,group_id,author_id,update_type,content,created_at").single();
+    if (error) setGroupStatus("Your check-in could not be saved. Please try again.");
+    else { setGroupUpdates(prev=>[data,...prev]); setGroupChallengeLesson(""); setGroupStatus("Check-in shared with your group! 💜"); }
     setGroupBusy(false);
   }
 
@@ -908,6 +949,16 @@ export default function Home() {
             <div className="group-switcher"><label>Your groups <select value={activeGroupId} onChange={e=>{setActiveGroupId(e.target.value);setGroupInviteCode(groupSpaces.find(group=>group.id===e.target.value)?.invite_code || "");}}>{groupSpaces.map(group=><option key={group.id} value={group.id}>{group.name}</option>)}</select></label><span>{groupMembers.length} members</span></div>
             <div className="group-members"><strong>Who's in the circle</strong><div>{groupMembers.map(member=><span key={member.user_id}><i>{member.profile?.avatar || "💜"}</i>{member.user_id===session.user.id?"You":member.profile?.display_name || "Group member"}{member.role==="owner"?" · Admin":""}</span>)}</div></div>
             <div className="group-starters"><strong>Quick share</strong><div><button type="button" onClick={()=>{setGroupKind("reading_plan");setGroupMessage("Today's reading: \nOne thing I learned: \nA question for the group: ");}}>📖 Reading</button><button type="button" onClick={()=>{setGroupKind("shared_goal");setGroupMessage("Our group goal this week: \nHow we can help each other: ");}}>🎯 Group goal</button><button type="button" onClick={()=>{setGroupKind("encouragement");setGroupMessage("A little encouragement for everyone: ");}}>💜 Encourage</button></div></div>
+            <div className="group-challenge-card">
+              <div className="group-challenge-heading"><span>🔥 SQUAD CHALLENGE</span><strong>{groupChallengeTitle}</strong><p>Read together, share one lesson, and help the whole circle keep going.</p></div>
+              {!groupChallengeActive ? <button type="button" onClick={startGroupChallenge} disabled={groupBusy}>Start the 7-day challenge</button> : <>
+                <div className="group-challenge-stats"><span><strong>{groupChallengeCheckins.length}</strong><small>Check-ins</small></span><span><strong>{groupChallengeParticipants}/{groupMembers.length}</strong><small>Members joined</small></span><span><strong>{groupChallengeDayCounts.filter(count=>count>0).length}/7</strong><small>Days covered</small></span></div>
+                <div className="group-challenge-days">{groupChallengePlan.map((reading,index)=><div className={groupChallengeDayCounts[index]>0?"completed":""} key={reading}><span>{groupChallengeDayCounts[index]>0?"✓":index+1}</span><div><strong>Day {index+1}</strong><small>{reading}</small></div><small>{groupChallengeDayCounts[index]} check-ins</small></div>)}</div>
+                {groupChallengeNextDay<=7 ? <div className="group-challenge-checkin"><label>Your lesson from {groupChallengePlan[groupChallengeNextDay-1]}<textarea rows="3" value={groupChallengeLesson} onChange={e=>setGroupChallengeLesson(e.target.value)} placeholder="What stood out to you? Share one thought with the group..." /></label><button type="button" onClick={checkInGroupChallenge} disabled={groupBusy || !groupChallengeLesson.trim()}>Share Day {groupChallengeNextDay} check-in</button></div> : <p className="group-challenge-finished">🎉 Your group has covered all seven readings! Keep sharing what you learned.</p>}
+                <div className="group-achievements"><strong>Squad achievements</strong><div>{groupAchievementList.map(item=><span className={groupChallengeCheckins.length>=item.target?"earned":""} key={item.title}>{item.icon} {item.title} <small>{groupChallengeCheckins.length>=item.target?"Unlocked":item.target+" check-ins"}</small></span>)}</div></div>
+              </>}
+              <p className="group-challenge-note">Progress is based on the latest 60 group updates. Each day is marked covered when at least one member checks in.</p>
+            </div>
             <form className="group-compose" onSubmit={postBibleGroupUpdate}><label>Post to your group <select value={groupKind} onChange={e=>setGroupKind(e.target.value)}><option value="encouragement">Encouragement</option><option value="shared_goal">Shared goal</option><option value="reading_plan">Reading plan</option></select></label><textarea rows="3" value={groupMessage} onChange={e=>setGroupMessage(e.target.value)} placeholder="Share a scripture, lesson, goal or encouragement..." required /><button type="submit" disabled={groupBusy || !groupMessage.trim()}>{groupBusy?"Sharing...":"Share with group"}</button></form>
             <div className="group-feed"><div className="section-head"><div><p className="eyebrow">THE GROUP WALL</p><h3>Recent updates</h3></div><span className="count">{groupUpdates.length}</span></div>
               {groupUpdates.length ? groupUpdates.map(item=><article key={item.id}><small>{item.author_id===session.user.id?"You":groupMembers.find(member=>member.user_id===item.author_id)?.profile?.display_name || "Group member"} · {item.update_type==="reading_plan"?"Bible reading":item.update_type==="shared_goal"?"Group goal":"Encouragement"} · {new Date(item.created_at).toLocaleString()}</small><p>{item.content}</p></article>) : <p className="muted empty-small">Your group wall is ready. Share the first thought! 🌱</p>}
