@@ -138,7 +138,7 @@ export default function Home() {
         let extraDataMessage = "";
         const { data: journeyData, error: journeyError } = await supabase
           .from("user_study_data")
-          .select("bookmarks, read_chapters, meeting_records")
+          .select("bookmarks, read_chapters, meeting_records, scripture_memory_cards, spiritual_goals")
           .eq("user_id", session.user.id)
           .maybeSingle();
         if (journeyError) {
@@ -147,9 +147,19 @@ export default function Home() {
           setBookmarks(Array.isArray(journeyData.bookmarks) ? journeyData.bookmarks : []);
           setReadChapters(Array.isArray(journeyData.read_chapters) ? journeyData.read_chapters : []);
           setMeetingRecords(Array.isArray(journeyData.meeting_records) ? journeyData.meeting_records : []);
+          const localCards = JSON.parse(localStorage.getItem("bible-memory-cards") || "[]");
+          const localGoals = JSON.parse(localStorage.getItem("bible-spiritual-goals") || "[]");
+          const cloudCards = Array.isArray(journeyData.scripture_memory_cards) ? journeyData.scripture_memory_cards : [];
+          const cloudGoals = Array.isArray(journeyData.spiritual_goals) ? journeyData.spiritual_goals : [];
+          const nextCards = cloudCards.length ? cloudCards : (localCards.length ? localCards : STARTER_MEMORY_CARDS);
+          const nextGoals = cloudGoals.length ? cloudGoals : localGoals;
+          setMemoryCards(nextCards);
+          setSpiritualGoals(nextGoals);
           localStorage.setItem("bible-bookmarks", JSON.stringify(journeyData.bookmarks || []));
           localStorage.setItem("bible-read-chapters", JSON.stringify(journeyData.read_chapters || []));
           localStorage.setItem("bible-meeting-prep", JSON.stringify(journeyData.meeting_records || []));
+          localStorage.setItem("bible-memory-cards", JSON.stringify(nextCards));
+          localStorage.setItem("bible-spiritual-goals", JSON.stringify(nextGoals));
         }
 
         if (active) {
@@ -196,12 +206,14 @@ export default function Home() {
         bookmarks,
         read_chapters: readChapters,
         meeting_records: meetingRecords,
+        scripture_memory_cards: memoryCards,
+        spiritual_goals: spiritualGoals,
         updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
       if (error) setAuthMessage("Your study history is synced, but Bible tools cloud backup failed: " + error.message);
     };
     saveJourneyData();
-  }, [session, cloudReady, bookmarks, readChapters, meetingRecords]);
+  }, [session, cloudReady, bookmarks, readChapters, meetingRecords, memoryCards, spiritualGoals]);
 
   async function saveDailyReflection(event) {
     event.preventDefault();
@@ -389,6 +401,7 @@ export default function Home() {
         </form>
         {spiritualGoals.length ? <div className="goal-list">{spiritualGoals.map(goal=><article className={`goal-item ${goal.done?"goal-done":""}`} key={goal.id}><label className="goal-check"><input type="checkbox" checked={goal.done} onChange={e=>setSpiritualGoals(prev=>prev.map(item=>item.id===goal.id?{...item,done:e.target.checked}:item))}/><span>{goal.title}</span></label><button type="button" className="delete" onClick={()=>setSpiritualGoals(prev=>prev.filter(item=>item.id!==goal.id))}>Remove</button></article>)}</div> : <p className="muted empty-small">Your goals will appear here. Start with one small, achievable step.</p>}
         {spiritualGoals.length>0&&<p className="plan-count">{spiritualGoals.filter(goal=>goal.done).length} of {spiritualGoals.length} goals completed</p>}
+        <p className="bible-footnote">Your goals and memory cards are backed up when you sign in and cloud sync is active.</p>
       </section>
 
       <section className="panel bible-library">
