@@ -16,7 +16,7 @@ create table if not exists public.bestie_shared_updates (
   id uuid primary key default gen_random_uuid(),
   connection_id uuid not null references public.bestie_connections(id) on delete cascade,
   author_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('encouragement','shared_goal','reading_plan')),
+  update_type text not null check (update_type in ('encouragement','shared_goal','reading_plan')),
   content text not null check (char_length(content) between 1 and 2000),
   created_at timestamptz not null default now()
 );
