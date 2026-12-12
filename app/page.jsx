@@ -446,7 +446,7 @@ export default function Home() {
       </nav>
 
       <section className="app-options" aria-label="App features">
-        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">14 tools</span></div>
+        <div className="options-heading"><div><p className="eyebrow">EXPLORE YOUR SPACE</p><h2>What would you like to do?</h2><p>Choose a tool to continue your Bible journey.</p></div><span className="options-count">16 tools</span></div>
         <div className="option-group"><h3><span>🌱</span> Your journey</h3><div className="option-grid">
           <a className="app-option" href="#overview"><span className="option-icon mint">◫</span><strong>My progress</strong><small>See your reading, goals and study streak.</small><b>Open tool <i>↗</i></b></a>
           <a className="app-option" href="#daily"><span className="option-icon gold">☀</span><strong>Daily scripture</strong><small>Reflect on a scripture for today.</small><b>Open tool <i>↗</i></b></a>
@@ -470,7 +470,10 @@ export default function Home() {
         </div></div>
       </section>
 
-      <section className="panel auth">
+      <section className="option-group account-option-group"><h3><span>⚙️</span> Account</h3><div className="option-grid"><a className="app-option" href="#account"><span className="option-icon blue">⚙</span><strong>Account &amp; sync</strong><small>Sign in and keep your Bible journey backed up.</small><b>Open tool <i>↗</i></b></a></div></section>
+
+      <section id="account" className="panel auth">
+        <a className="tool-back" href="#home">← All tools</a>
         <div className="section-head">
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
           {session && <button className="quiet" onClick={signOut}>Sign out</button>}
@@ -487,6 +490,7 @@ export default function Home() {
 
 
       <section id="overview" className="panel progress-dashboard">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">YOUR JOURNEY AT A GLANCE</p>
         <h2>My spiritual progress</h2>
         <div className="progress-grid">
@@ -498,6 +502,7 @@ export default function Home() {
       </section>
 
       <section id="insights" className="panel study-insights">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">YOUR PERSONAL STUDY PATTERNS</p>
         <h2>Personal study insights</h2>
         <p className="muted plan-intro">A snapshot of what your saved study sessions reveal. Your insights update as you add notes and passages.</p>
@@ -513,6 +518,7 @@ export default function Home() {
       </section>
 
       <section id="report" className="panel monthly-report">
+        <a className="tool-back" href="#home">← All tools</a>
         <div className="section-head">
           <div><p className="eyebrow">YOUR MONTH, IN REVIEW</p><h2>Monthly spiritual report</h2></div>
           <span className="report-spark">✦</span>
@@ -536,6 +542,7 @@ export default function Home() {
       </section>
 
       <section id="calendar" className="panel activity-calendar">
+        <a className="tool-back" href="#home">← All tools</a>
         <div className="calendar-heading">
           <div><p className="eyebrow">YOUR CONSISTENCY, IN COLOUR</p><h2>Activity calendar</h2><p className="muted">Every dot is a moment you made time for your faith.</p></div>
           <div className="calendar-nav"><button type="button" className="secondary" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex-1,1))}>‹</button><button type="button" className="secondary" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex+1,1))}>›</button></div>
@@ -548,6 +555,7 @@ export default function Home() {
       </section>
 
       <section id="daily" className="panel daily-scripture">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">A MOMENT IN THE WORD</p><h2>Today's scripture</h2>
         {(() => {
           const today = new Date().toISOString().slice(0, 10);
@@ -558,6 +566,7 @@ export default function Home() {
       </section>
 
       <section id="plan" className="panel reading-plan">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">BUILD A DAILY HABIT</p><h2>7-day Bible reading plan</h2>
         <p className="muted plan-intro">A gentle one-week starter plan. Open each reading, reflect on its focus, then mark the chapter as read.</p>
         <div className="plan-list">
@@ -576,6 +585,7 @@ export default function Home() {
       </section>
 
       <section id="memory" className="panel memory-cards">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">HIDE IT, RECALL IT, LEARN IT</p><h2>Scripture memory cards</h2>
         <p className="muted plan-intro">Try to answer from memory before revealing the back of each card.</p>
         {memoryCards.length ? <div className="memory-card">
@@ -595,6 +605,7 @@ export default function Home() {
       </section>
 
       <section id="characters" className="panel character-explorer">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">PEOPLE • FAITH • LESSONS</p>
         <h2>Bible character explorer</h2>
         <p className="muted plan-intro">Meet people from the Bible, explore key moments in their lives, and reflect on lessons you can apply today.</p>
@@ -617,6 +628,7 @@ export default function Home() {
       </section>
 
       <section id="references" className="panel cross-reference-explorer">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">LET SCRIPTURE EXPLAIN SCRIPTURE</p>
         <h2>Scripture cross-reference finder</h2>
         <p className="muted plan-intro">Explore connected Bible passages by theme. Read each passage in context and compare the ideas they share.</p>
@@ -635,6 +647,7 @@ export default function Home() {
       </section>
 
       <section id="topics" className="panel topic-explorer">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">FIND SCRIPTURES BY SUBJECT</p>
         <h2>Bible topic explorer</h2>
         <p className="muted plan-intro">Choose a subject to find helpful Bible passages. Open each reference in the online Bible and read the surrounding verses for context.</p>
@@ -648,6 +661,7 @@ export default function Home() {
       </section>
 
       <section id="assistant" className="panel study-assistant">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">THINK DEEPLY • APPLY PERSONALLY</p>
         <h2>Bible study assistant</h2>
         <p className="muted plan-intro">A guided study companion to help you think through a passage, prepare thoughtful answers, and find practical lessons. It uses study prompts, not AI-generated Bible explanations.</p>
@@ -676,6 +690,7 @@ export default function Home() {
       </section>
 
       <section id="quiz" className="panel bible-quiz">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">TEST WHAT YOU HAVE LEARNED</p><h2>Bible quiz challenge</h2>
         <p className="muted plan-intro">A little challenge to strengthen your Bible knowledge. Choose a level and answer five questions.</p>
         <div className="quiz-levels">{["Beginner","Intermediate","Advanced"].map(level=><button type="button" key={level} className={quizLevel===level?"":"secondary"} onClick={()=>{setQuizLevel(level);setQuizIndex(0);setQuizChoice(null);setQuizScore(0);setQuizFinished(false);}}>{level}</button>)}</div>
@@ -690,6 +705,7 @@ export default function Home() {
       </section>
 
       <section id="goals" className="panel spiritual-goals">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">SMALL STEPS, MEANINGFUL GROWTH</p><h2>My spiritual goals</h2>
         <p className="muted plan-intro">Choose a realistic goal, then mark it complete when you reach it.</p>
         <form className="goal-entry" onSubmit={e=>{e.preventDefault();if(!newGoal.trim())return;setSpiritualGoals(prev=>[{id:crypto.randomUUID(),title:newGoal.trim(),done:false},...prev]);setNewGoal("");}}>
@@ -702,6 +718,7 @@ export default function Home() {
       </section>
 
       <section id="library" className="panel bible-library">
+        <a className="tool-back" href="#home">← All tools</a>
         <p className="eyebrow">NEW WORLD TRANSLATION</p><h2>Bible library</h2>
         <p className="muted bible-intro">Browse all 66 books and chapters. The Bible text opens on the official JW.ORG online Bible.</p>
         <div className="bible-picker">
@@ -751,6 +768,7 @@ export default function Home() {
       </section>
 
       <section id="history" className="journal">
+        <a className="tool-back" href="#home">← All tools</a>
         <div className="section-head"><div><p className="eyebrow">YOUR RECORD</p><h2>Study history</h2></div><span className="count">{entries.length} {entries.length === 1 ? "session" : "sessions"}</span></div>
         {entries.length === 0 ? <div className="empty"><span>📖</span><h3>Your journey starts here</h3><p>Your saved study sessions will appear here.</p></div> : (
           <div className="entries">{entries.map(entry => <article className="entry" key={entry.id}><div className="entry-top"><div><p className="entry-date">{entry.date}</p><h3>{entry.passage}</h3></div><button className="delete" onClick={() => deleteEntry(entry.id)} aria-label="Delete entry">Delete</button></div>{entry.notes && <p className="entry-notes">{entry.notes}</p>}</article>)}</div>
