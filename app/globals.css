@@ -476,3 +476,6 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-badge-grid small{font-size:9px;line-height:1.4;color:var(--muted,#999)}
 .bestie-badge-grid b{font-size:8px;letter-spacing:.5px;color:#8066a5}
 @media(max-width:390px){.bestie-theme-picker{gap:4px}.bestie-theme-picker button{font-size:9px;padding:7px 2px}.bestie-badge-grid{gap:6px}.bestie-badge-grid>div{padding:9px}}
+
+.bestie-partner-badge-head{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,rgba(150,140,170,.18))}
+.bestie-partner-badge-head h3{font-size:13px}
