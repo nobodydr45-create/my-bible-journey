@@ -359,3 +359,18 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-filters button.active{background:#7657f6;border-color:#7657f6;color:#fff}
 .bestie-filters button:focus-visible,.bestie-starter-actions button:focus-visible{outline:3px solid #c9baff;outline-offset:2px}
 @media(max-width:520px){.bestie-starters{padding:13px}.bestie-starter-actions button{flex:1 1 auto}}
+
+
+.bestie-challenge-card{margin:20px 0;padding:20px;border:1px solid rgba(151,111,232,.28);border-radius:22px;background:linear-gradient(135deg,rgba(151,111,232,.12),rgba(255,255,255,.035));}
+.bestie-challenge-top{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.bestie-challenge-top>span{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(151,111,232,.18);font-size:24px}
+.bestie-challenge-top strong,.bestie-challenge-top small,.bestie-challenge-progress small{display:block}
+.bestie-challenge-top strong{font-size:16px}
+.bestie-challenge-top small,.bestie-challenge-progress small,.challenge-reading{color:var(--muted,#999);font-size:12px;margin-top:4px}
+.bestie-challenge-card>p{font-size:13px;line-height:1.6;color:var(--muted,#999)}
+.bestie-challenge-card>button{width:100%;margin-top:12px}
+.bestie-challenge-progress{display:grid;gap:10px;margin:16px 0}
+.bestie-challenge-progress strong{font-size:20px}
+.bestie-challenge-track{height:9px;border-radius:99px;background:rgba(140,130,160,.2);overflow:hidden}
+.bestie-challenge-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9871e8,#d08bdb);transition:width .25s ease}
+.challenge-reading{display:block;margin-top:10px}
