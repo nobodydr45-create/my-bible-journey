@@ -200,7 +200,7 @@ export default function Home() {
   const groupLeaderboard = groupMembers.map(member => {
     const memberCheckins = groupChallengeCheckins.filter(item => item.author_id === member.user_id);
     const completedDays = [...new Set(memberCheckins.flatMap(item => {
-      const match = item.content.match(/\\| DAY: (\\d+) \\|/);
+      const match = item.content.match(/\| DAY: (\d+) \|/);
       return match ? [Number(match[1])] : [];
     }))].filter(day => day >= 1 && day <= 7).length;
     const checkinCount = memberCheckins.length;
