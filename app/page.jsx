@@ -53,6 +53,16 @@ const QUIZ_QUESTIONS = [
 ];
 
 
+const SCRIPTURE_CROSS_REFERENCES = [
+{name:"Jehovah's care",intro:"Passages about Jehovah as a caring guide, provider, and source of comfort.",refs:[["Psalm 23:1-6","Psalms",23],["Isaiah 40:11","Isaiah",40],["Matthew 6:25-34","Matthew",6],["1 Peter 5:7","1 Peter",5],["Psalm 55:22","Psalms",55]]},
+{name:"Faith and endurance",intro:"Related counsel about trusting Jehovah through challenges.",refs:[["Hebrews 11:1-6","Hebrews",11],["James 1:2-4","James",1],["Romans 5:3-5","Romans",5],["1 Peter 1:6, 7","1 Peter",1],["Habakkuk 3:17-19","Habakkuk",3]]},
+{name:"Prayer",intro:"Examples and counsel about approaching Jehovah in prayer.",refs:[["Matthew 6:9-13","Matthew",6],["Philippians 4:6, 7","Philippians",4],["1 Thessalonians 5:17, 18","1 Thessalonians",5],["Psalm 65:2","Psalms",65],["1 John 5:14","1 John",5]]},
+{name:"Love and forgiveness",intro:"Love, patience, kindness, mercy, and forgiveness.",refs:[["1 Corinthians 13:4-7","1 Corinthians",13],["Ephesians 4:32","Ephesians",4],["Colossians 3:12-14","Colossians",3],["Matthew 18:21-35","Matthew",18],["1 Peter 4:8","1 Peter",4]]},
+{name:"Kingdom hope",intro:"Bible promises about God's Kingdom and the future it will bring.",refs:[["Daniel 2:44","Daniel",2],["Matthew 6:9, 10","Matthew",6],["Revelation 21:3, 4","Revelation",21],["Psalm 37:10, 11","Psalms",37],["Isaiah 65:21-25","Isaiah",65]]},
+{name:"Wisdom",intro:"Where wisdom comes from and how to use it.",refs:[["Proverbs 2:1-6","Proverbs",2],["James 1:5","James",1],["Proverbs 3:5, 6","Proverbs",3],["Proverbs 15:22","Proverbs",15],["Psalm 119:105","Psalms",119]]},
+{name:"Jesus' example",intro:"Accounts highlighting Jesus' teachings, compassion, and conduct.",refs:[["Matthew 11:28-30","Matthew",11],["John 13:12-15","John",13],["Mark 6:34","Mark",6],["1 Peter 2:21","1 Peter",2],["Philippians 2:5-8","Philippians",2]]}
+];
+
 const BIBLE_TOPICS = [
   {name:"Anxiety and peace",intro:"Passages that can help when worries feel heavy.",refs:[["Philippians 4:6, 7","Philippians",4],["Psalm 94:19","Psalms",94],["Matthew 6:25-34","Matthew",6],["1 Peter 5:7","1 Peter",5]]},
   {name:"Faith and trust",intro:"Build confidence in Jehovah and his promises.",refs:[["Proverbs 3:5, 6","Proverbs",3],["Hebrews 11:1-6","Hebrews",11],["Psalm 37:3-5","Psalms",37],["Isaiah 26:3, 4","Isaiah",26]]},
@@ -124,6 +134,8 @@ export default function Home() {
   const [assistantFocus, setAssistantFocus] = useState("Understand the passage");
   const [assistantReady, setAssistantReady] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState("Anxiety and peace");
+  const [selectedCrossReference, setSelectedCrossReference] = useState("Jehovah's care");
+  const [crossReferenceSearch, setCrossReferenceSearch] = useState("");
   const [characterSearch, setCharacterSearch] = useState("");
   const [selectedCharacter, setSelectedCharacter] = useState("Abraham");
 
@@ -526,6 +538,24 @@ export default function Home() {
           <div className="character-references">{person.refs.map(([reference,book,chapter])=>{const slug=BIBLE_BOOKS.find(item=>item[0]===book)?.[1];return <a key={reference} href={`https://www.jw.org/en/library/bible/study-bible/books/${slug}/${chapter}/`} target="_blank" rel="noreferrer">{reference} ↗</a>;})}</div>
         </div>)}
         {BIBLE_CHARACTERS.every(person=>!person.name.toLowerCase().includes(characterSearch.trim().toLowerCase()))&&<p className="muted">No character found. Try another name.</p>}
+      </section>
+
+      <section className="panel cross-reference-explorer">
+        <p className="eyebrow">LET SCRIPTURE EXPLAIN SCRIPTURE</p>
+        <h2>Scripture cross-reference finder</h2>
+        <p className="muted plan-intro">Explore connected Bible passages by theme. Read each passage in context and compare the ideas they share.</p>
+        <label>Choose a theme
+          <select value={selectedCrossReference} onChange={e=>setSelectedCrossReference(e.target.value)}>{SCRIPTURE_CROSS_REFERENCES.map(group=><option key={group.name} value={group.name}>{group.name}</option>)}</select>
+        </label>
+        <label>Filter references
+          <input value={crossReferenceSearch} onChange={e=>setCrossReferenceSearch(e.target.value)} placeholder="Find a book or reference, e.g. Psalm" />
+        </label>
+        {SCRIPTURE_CROSS_REFERENCES.filter(group=>group.name===selectedCrossReference).map(group=><div className="cross-reference-results" key={group.name}>
+          <p className="topic-intro">{group.intro}</p>
+          <div className="cross-reference-list">{group.refs.filter(([reference,book])=>(reference+" "+book).toLowerCase().includes(crossReferenceSearch.trim().toLowerCase())).map(([reference,book,chapter])=>{const slug=BIBLE_BOOKS.find(item=>item[0]===book)?.[1];return <a className="topic-reference" key={reference} href={"https://www.jw.org/en/library/bible/study-bible/books/"+slug+"/"+chapter+"/"} target="_blank" rel="noreferrer"><span><strong>{reference}</strong><small>Open in the online Bible</small></span><b>↗</b></a>;})}</div>
+          {group.refs.every(([reference,book])=>!(reference+" "+book).toLowerCase().includes(crossReferenceSearch.trim().toLowerCase()))&&<p className="muted">No matching reference in this theme. Try another book or clear the filter.</p>}
+        </div>)}
+        <p className="bible-footnote">These are suggested thematic connections, not a claim that every passage quotes another. Read the surrounding verses to understand each context.</p>
       </section>
 
       <section className="panel topic-explorer">
