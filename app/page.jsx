@@ -171,6 +171,18 @@ export default function Home() {
   const partnerChallengeDays = session ? bestieChallengeEntries.filter(item => item.author_id !== session.user.id).length : 0;
   const recentChallengeDays = [...new Set(bestieChallengeEntries.map(item => new Date(item.created_at).toLocaleDateString()))].length;
   const weeklySharedGoals = bestieUpdates.filter(item => item.update_type === "shared_goal" && !item.content.startsWith("CHALLENGE: ")).slice(0,3);
+  const bestieActivityWeek = Array.from({length:7},(_,index)=>{
+    const day=new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()-(6-index));
+    const dateKey=[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+    const activity=bestieUpdates.filter(item=>{
+      const created=new Date(item.created_at);
+      const key=[created.getFullYear(),String(created.getMonth()+1).padStart(2,"0"),String(created.getDate()).padStart(2,"0")].join("-");
+      return key===dateKey;
+    });
+    return {dateKey,label:day.toLocaleDateString(undefined,{weekday:"short"}),day:day.getDate(),mine:activity.some(item=>item.author_id===session?.user?.id),partner:activity.some(item=>item.author_id!==session?.user?.id),count:activity.length};
+  });
+  const bestieTogetherDays=bestieActivityWeek.filter(day=>day.mine&&day.partner).length;
+  const bestieActiveDays=bestieActivityWeek.filter(day=>day.mine||day.partner).length;
   async function shareBestieChallenge() {
     if (!bestieConnection || !session || !supabase) return;
     setBestieBusy(true); setBestieStatus("");
@@ -637,6 +649,20 @@ export default function Home() {
               <span className={myChallengeDays>=7?"earned":""}>🏆 7-day reader</span>
               <span className={bestieChallengeCheckins>=7?"earned":""}>💜 Team finish</span>
             </div>
+          </div>
+          <div className="bestie-calendar-card">
+            <div className="section-head"><div><p className="eyebrow">YOUR SHARED RHYTHM</p><h3>Bestie activity calendar 📅</h3></div><span className="count">{bestieTogetherDays}/7</span></div>
+            <p className="bestie-calendar-intro">Every shared encouragement, goal or reading update counts as a little step forward.</p>
+            <div className="bestie-calendar-grid">
+              {bestieActivityWeek.map(day=><div className="bestie-calendar-day" key={day.dateKey}>
+                <small>{day.label}</small><strong>{day.day}</strong>
+                <div className="bestie-calendar-dots"><i className={day.mine?"you active":"you"} /><i className={day.partner?"partner active":"partner"} /></div>
+                <span>{day.mine&&day.partner?"Together":day.mine?"You":day.partner?"Bestie":"—"}</span>
+              </div>)}
+            </div>
+            <div className="bestie-calendar-legend"><span><i className="you active"/> You</span><span><i className="partner active"/> Bestie</span></div>
+            <div className="bestie-calendar-summary"><div><strong>{bestieActiveDays}</strong><small>Active days</small></div><div><strong>{bestieTogetherDays}</strong><small>Days together</small></div><div><strong>{bestieUpdates.length}</strong><small>Recent shared posts</small></div></div>
+            <small className="bestie-calendar-note">Based on the latest shared updates available in your Bestie space.</small>
           </div>
           <div className="bestie-weekly-card">
             <div className="section-head"><div><p className="eyebrow">THIS WEEK</p><h3>Shared spiritual goals 🎯</h3></div></div>
