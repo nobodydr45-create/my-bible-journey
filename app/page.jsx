@@ -180,6 +180,12 @@ export default function Home() {
   }, [session]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (memoryCards.length) localStorage.setItem("bible-memory-cards", JSON.stringify(memoryCards));
+    localStorage.setItem("bible-spiritual-goals", JSON.stringify(spiritualGoals));
+  }, [memoryCards, spiritualGoals]);
+
+  useEffect(() => {
     if (!session || !supabase || !cloudReady) return;
     localStorage.setItem("bible-bookmarks", JSON.stringify(bookmarks));
     localStorage.setItem("bible-read-chapters", JSON.stringify(readChapters));
