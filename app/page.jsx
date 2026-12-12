@@ -9,6 +9,25 @@ const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabase
 
 const BIBLE_BOOKS = [["Genesis","genesis",50],["Exodus","exodus",40],["Leviticus","leviticus",27],["Numbers","numbers",36],["Deuteronomy","deuteronomy",34],["Joshua","joshua",24],["Judges","judges",21],["Ruth","ruth",4],["1 Samuel","1-samuel",31],["2 Samuel","2-samuel",24],["1 Kings","1-kings",22],["2 Kings","2-kings",25],["1 Chronicles","1-chronicles",29],["2 Chronicles","2-chronicles",36],["Ezra","ezra",10],["Nehemiah","nehemiah",13],["Esther","esther",10],["Job","job",42],["Psalms","psalms",150],["Proverbs","proverbs",31],["Ecclesiastes","ecclesiastes",12],["Song of Solomon","song-of-solomon",8],["Isaiah","isaiah",66],["Jeremiah","jeremiah",52],["Lamentations","lamentations",5],["Ezekiel","ezekiel",48],["Daniel","daniel",12],["Hosea","hosea",14],["Joel","joel",3],["Amos","amos",9],["Obadiah","obadiah",1],["Jonah","jonah",4],["Micah","micah",7],["Nahum","nahum",3],["Habakkuk","habakkuk",3],["Zephaniah","zephaniah",3],["Haggai","haggai",2],["Zechariah","zechariah",14],["Malachi","malachi",4],["Matthew","matthew",28],["Mark","mark",16],["Luke","luke",24],["John","john",21],["Acts","acts",28],["Romans","romans",16],["1 Corinthians","1-corinthians",16],["2 Corinthians","2-corinthians",13],["Galatians","galatians",6],["Ephesians","ephesians",6],["Philippians","philippians",4],["Colossians","colossians",4],["1 Thessalonians","1-thessalonians",5],["2 Thessalonians","2-thessalonians",3],["1 Timothy","1-timothy",6],["2 Timothy","2-timothy",4],["Titus","titus",3],["Philemon","philemon",1],["Hebrews","hebrews",13],["James","james",5],["1 Peter","1-peter",5],["2 Peter","2-peter",3],["1 John","1-john",5],["2 John","2-john",1],["3 John","3-john",1],["Jude","jude",1],["Revelation","revelation",22]];
 
+const DAILY_SCRIPTURES = [
+  {ref:"Psalm 23:1",book:"Psalms",chapter:23,thought:"Jehovah cares for and guides those who trust in him."},
+  {ref:"Proverbs 3:5, 6",book:"Proverbs",chapter:3,thought:"Trust Jehovah and look to him for direction in every part of life."},
+  {ref:"Isaiah 41:10",book:"Isaiah",chapter:41,thought:"Jehovah offers strength and support when we feel afraid."},
+  {ref:"Matthew 6:33",book:"Matthew",chapter:6,thought:"Keep spiritual things first while trusting Jehovah to care for your needs."},
+  {ref:"Philippians 4:6, 7",book:"Philippians",chapter:4,thought:"Prayer can help us find peace when we are anxious."},
+  {ref:"Romans 12:12",book:"Romans",chapter:12,thought:"Stay hopeful, endure difficulties, and keep praying."},
+  {ref:"Psalm 37:5",book:"Psalms",chapter:37,thought:"Commit your way to Jehovah and rely on him."}
+];
+const STARTER_PLAN = [
+  {day:1,book:"Genesis",chapter:1,focus:"Jehovah is the Creator"},
+  {day:2,book:"Psalm",chapter:19,focus:"Appreciating Jehovah's works"},
+  {day:3,book:"Proverbs",chapter:3,focus:"Trusting Jehovah"},
+  {day:4,book:"Matthew",chapter:5,focus:"Jesus' Sermon on the Mount"},
+  {day:5,book:"Matthew",chapter:6,focus:"Putting spiritual things first"},
+  {day:6,book:"Luke",chapter:15,focus:"Jehovah's mercy"},
+  {day:7,book:"John",chapter:17,focus:"Getting to know Jehovah"}
+];
+
 export default function Home() {
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState("");
@@ -31,6 +50,10 @@ export default function Home() {
   const [meetingScripture, setMeetingScripture] = useState("");
   const [meetingNotes, setMeetingNotes] = useState("");
   const [meetingRecords, setMeetingRecords] = useState([]);
+  const [dailyReflection, setDailyReflection] = useState("");
+  const [journalQuestion, setJournalQuestion] = useState("");
+  const [journalApplication, setJournalApplication] = useState("");
+
 
 
 
@@ -153,6 +176,28 @@ export default function Home() {
     saveJourneyData();
   }, [session, cloudReady, bookmarks, readChapters, meetingRecords]);
 
+  async function saveDailyReflection(event) {
+    event.preventDefault();
+    if (!dailyReflection.trim()) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const scripture = DAILY_SCRIPTURES[Math.floor(new Date(today + "T00:00:00").getTime() / 86400000) % DAILY_SCRIPTURES.length];
+    const entry = { id: crypto.randomUUID(), passage: scripture.ref, date: today, notes: "Daily Scripture reflection: " + dailyReflection.trim() };
+    const next = [entry, ...entries];
+    saveLocal(next);
+    setDailyReflection("");
+    if (session && supabase) {
+      setSaving(true);
+      const { error } = await supabase.from("study_entries").insert({
+        id: entry.id, user_id: session.user.id, passage: entry.passage,
+        study_date: entry.date, notes: entry.notes
+      });
+      setAuthMessage(error ? "Reflection saved on this device, but cloud sync failed: " + error.message : "Daily reflection saved and synced.");
+      setSaving(false);
+    } else {
+      setAuthMessage("Daily reflection saved on this device. Sign in to sync it across devices.");
+    }
+  }
+
   function saveLocal(next) {
     setEntries(next);
     localStorage.setItem("bible-study-entries", JSON.stringify(next));
@@ -180,11 +225,14 @@ export default function Home() {
   async function addEntry(event) {
     event.preventDefault();
     if (!passage.trim()) return;
-    const entry = { id: crypto.randomUUID(), passage: passage.trim(), date, notes: notes.trim() };
+    const combinedNotes = [notes.trim(), journalQuestion.trim() ? "Question to research: " + journalQuestion.trim() : "", journalApplication.trim() ? "Personal application: " + journalApplication.trim() : ""].filter(Boolean).join("\\n\\n");
+    const entry = { id: crypto.randomUUID(), passage: passage.trim(), date, notes: combinedNotes };
     const next = [entry, ...entries];
     saveLocal(next);
     setPassage("");
     setNotes("");
+    setJournalQuestion("");
+    setJournalApplication("");
     if (session && supabase) {
       setSaving(true);
       const { error } = await supabase.from("study_entries").insert({
@@ -231,6 +279,34 @@ export default function Home() {
       </section>
 
 
+      <section className="panel daily-scripture">
+        <p className="eyebrow">A MOMENT IN THE WORD</p><h2>Today's scripture</h2>
+        {(() => {
+          const today = new Date().toISOString().slice(0, 10);
+          const daily = DAILY_SCRIPTURES[Math.floor(new Date(today + "T00:00:00").getTime() / 86400000) % DAILY_SCRIPTURES.length];
+          const slug = BIBLE_BOOKS.find(book => book[0] === daily.book)?.[1];
+          return <><div className="daily-verse"><strong>{daily.ref}</strong><p>{daily.thought}</p><a href={`https://www.jw.org/en/library/bible/study-bible/books/${slug}/${daily.chapter}/`} target="_blank" rel="noreferrer">Read this chapter on JW.ORG ↗</a></div><form className="study-form" onSubmit={saveDailyReflection}><label>What does today's scripture teach you?<textarea rows={3} value={dailyReflection} onChange={e=>setDailyReflection(e.target.value)} placeholder="Write a thought or personal reflection..." /></label><button type="submit" disabled={saving || !dailyReflection.trim()}>Save today's reflection</button></form></>;
+        })()}
+      </section>
+
+      <section className="panel reading-plan">
+        <p className="eyebrow">BUILD A DAILY HABIT</p><h2>7-day Bible reading plan</h2>
+        <p className="muted plan-intro">A gentle one-week starter plan. Open each reading, reflect on its focus, then mark the chapter as read.</p>
+        <div className="plan-list">
+          {STARTER_PLAN.map(item => {
+            const bookName = item.book === "Psalm" ? "Psalms" : item.book;
+            const key = bookName + " " + item.chapter;
+            const slug = BIBLE_BOOKS.find(book => book[0] === bookName)?.[1];
+            const done = readChapters.includes(key);
+            return <article className={`plan-day ${done ? "completed" : ""}`} key={item.day}>
+              <div className="plan-day-copy"><span>DAY {item.day}</span><strong>{bookName} {item.chapter}</strong><small>{item.focus}</small></div>
+              <div className="plan-actions"><a href={`https://www.jw.org/en/library/bible/study-bible/books/${slug}/${item.chapter}/`} target="_blank" rel="noreferrer">Read ↗</a><button type="button" className={done ? "secondary" : ""} onClick={()=>setReadChapters(prev=>done?prev.filter(x=>x!==key):[...prev,key])}>{done ? "✓ Done" : "Mark read"}</button></div>
+            </article>;
+          })}
+        </div>
+        <p className="plan-count">{STARTER_PLAN.filter(item=>readChapters.includes((item.book==="Psalm"?"Psalms":item.book)+" "+item.chapter)).length} of 7 readings completed</p>
+      </section>
+
       <section className="panel bible-library">
         <p className="eyebrow">NEW WORLD TRANSLATION</p><h2>Bible library</h2>
         <p className="muted bible-intro">Browse all 66 books and chapters. The Bible text opens on the official JW.ORG online Bible.</p>
@@ -274,6 +350,8 @@ export default function Home() {
           <label>Bible passage<input value={passage} onChange={(e) => setPassage(e.target.value)} placeholder="e.g. Psalm 23:1-6" required /></label>
           <label>Study date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
           <label>What did you learn?<textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write your thoughts, lessons, and points to remember..." rows={4} /></label>
+          <label>Question to research (optional)<input value={journalQuestion} onChange={e=>setJournalQuestion(e.target.value)} placeholder="What would you like to understand better?" /></label>
+          <label>How can you apply it? (optional)<textarea rows={3} value={journalApplication} onChange={e=>setJournalApplication(e.target.value)} placeholder="How can this lesson affect your choices or actions?" /></label>
           <button type="submit" disabled={saving}>{saving ? "Syncing…" : "Save study session"}</button>
         </form>
       </section>
