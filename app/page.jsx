@@ -197,6 +197,16 @@ export default function Home() {
     {title:"Faithful circle",icon:"💜",target:7,detail:"7 shared check-ins"},
     {title:"Squad champions",icon:"🏆",target:14,detail:"14 shared check-ins"}
   ];
+  const groupLeaderboard = groupMembers.map(member => {
+    const memberCheckins = groupChallengeCheckins.filter(item => item.author_id === member.user_id);
+    const completedDays = [...new Set(memberCheckins.flatMap(item => {
+      const match = item.content.match(/\\| DAY: (\\d+) \\|/);
+      return match ? [Number(match[1])] : [];
+    }))].filter(day => day >= 1 && day <= 7).length;
+    const checkinCount = memberCheckins.length;
+    const badge = checkinCount >= 7 ? "🏆 Squad star" : checkinCount >= 3 ? "🔥 On a roll" : checkinCount >= 1 ? "🌱 Getting started" : "✨ Ready to begin";
+    return { ...member, completedDays, checkinCount, badge };
+  }).sort((a,b) => b.completedDays-a.completedDays || b.checkinCount-a.checkinCount || (a.user_id===session?.user?.id ? -1 : 1));
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
   const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
   const bestieChallengeEntries = bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle));
@@ -960,6 +970,15 @@ export default function Home() {
                 <div className="group-achievements"><strong>Squad achievements</strong><div>{groupAchievementList.map(item=><span className={groupChallengeCheckins.length>=item.target?"earned":""} key={item.title}>{item.icon} {item.title} <small>{groupChallengeCheckins.length>=item.target?"Unlocked":item.target+" check-ins"}</small></span>)}</div></div>
               </>}
               <p className="group-challenge-note">Progress is based on the latest 60 group updates. Each day is marked covered when at least one member checks in.</p>
+            </div>
+            <div className="group-leaderboard">
+              <div className="group-leaderboard-heading"><div><span>🏆 SQUAD SCOREBOARD</span><strong>Group progress board</strong><small>Celebrate consistency, not competition.</small></div><b>{groupLeaderboard.length} {groupLeaderboard.length===1?"member":"members"}</b></div>
+              {groupLeaderboard.length ? <div className="group-leaderboard-list">{groupLeaderboard.map((member,index)=><article className={member.user_id===session.user.id?"current-member":""} key={member.user_id}>
+                <span className="group-rank">{index===0?"👑":index===1?"🥈":index===2?"🥉":index+1}</span>
+                <span className="group-member-avatar">{member.profile?.avatar || "💜"}</span>
+                <div className="group-member-progress"><div><strong>{member.user_id===session.user.id?"You":member.profile?.display_name || "Group member"}</strong><small>{member.badge}</small></div><div className="group-progress-track"><i style={{width:(member.completedDays/7*100)+"%"}} /></div><small>{member.completedDays}/7 days · {member.checkinCount} check-ins</small></div>
+              </article>)}</div> : <p className="group-leaderboard-empty">Your squad's first check-in will start the scoreboard. 🌱</p>}
+              <small className="group-leaderboard-footnote">Based on each member's check-ins in the latest 60 group updates.</small>
             </div>
             <form className="group-compose" onSubmit={postBibleGroupUpdate}><label>Post to your group <select value={groupKind} onChange={e=>setGroupKind(e.target.value)}><option value="encouragement">Encouragement</option><option value="shared_goal">Shared goal</option><option value="reading_plan">Reading plan</option></select></label><textarea rows="3" value={groupMessage} onChange={e=>setGroupMessage(e.target.value)} placeholder="Share a scripture, lesson, goal or encouragement..." required /><button type="submit" disabled={groupBusy || !groupMessage.trim()}>{groupBusy?"Sharing...":"Share with group"}</button></form>
             <div className="group-feed"><div className="section-head"><div><p className="eyebrow">THE GROUP WALL</p><h3>Recent updates</h3></div><span className="count">{groupUpdates.length}</span></div>
