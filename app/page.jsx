@@ -32,6 +32,24 @@ const STARTER_MEMORY_CARDS = [
   {id:"starter-2",reference:"Proverbs 3:5, 6",question:"What should we do when we need direction?",answer:"Trust in Jehovah with all our heart and take him into account in all our ways."},
   {id:"starter-3",reference:"Matthew 6:33",question:"What should we keep seeking first?",answer:"The Kingdom and Jehovah's righteousness."},
   {id:"starter-4",reference:"Philippians 4:6, 7",question:"What can help us when we feel anxious?",answer:"Pray to Jehovah about our concerns and trust in the peace he gives."}
+
+];
+const QUIZ_QUESTIONS = [
+{level:"Beginner",q:"Who created the heavens and the earth?",a:["Moses","Jehovah","Abraham","David"],correct:1,why:"Genesis 1:1 identifies God as the Creator of the heavens and the earth."},
+{level:"Beginner",q:"Who built an ark before the Flood?",a:["Noah","Solomon","Peter","Joseph"],correct:0,why:"Noah obeyed Jehovah and built the ark (Genesis chapters 6-7)."},
+{level:"Beginner",q:"Where was Jesus born?",a:["Nazareth","Jerusalem","Bethlehem","Capernaum"],correct:2,why:"Jesus was born in Bethlehem, fulfilling Micah 5:2."},
+{level:"Beginner",q:"Who was swallowed by a big fish?",a:["Jonah","Daniel","Job","Elijah"],correct:0,why:"Jonah 1:17 says Jehovah provided a great fish to swallow Jonah."},
+{level:"Beginner",q:"What is the first book of the Bible?",a:["Exodus","Psalms","Matthew","Genesis"],correct:3,why:"Genesis is the first book of the Bible."},
+{level:"Intermediate",q:"Which quality is listed as a fruitage of the spirit?",a:["Pride","Self-control","Jealousy","Greed"],correct:1,why:"Galatians 5:22, 23 lists self-control among the fruitage of the spirit."},
+{level:"Intermediate",q:"Who interpreted Pharaoh's dreams in Egypt?",a:["Moses","Joseph","Aaron","Daniel"],correct:1,why:"Joseph interpreted Pharaoh's dreams (Genesis 41)."},
+{level:"Intermediate",q:"What did Jesus say is the greatest commandment?",a:["Love Jehovah with your whole heart","Never make a mistake","Become wealthy","Avoid all questions"],correct:0,why:"Jesus said to love Jehovah with one's whole heart, soul, and mind (Matthew 22:37, 38)."},
+{level:"Intermediate",q:"Which disciple denied knowing Jesus three times?",a:["John","Thomas","Peter","Andrew"],correct:2,why:"Peter denied knowing Jesus three times before the rooster crowed."},
+{level:"Intermediate",q:"Who was known for extraordinary wisdom?",a:["Samson","Solomon","Saul","Gideon"],correct:1,why:"Jehovah granted Solomon exceptional wisdom (1 Kings 3:12)."},
+{level:"Advanced",q:"Which prophet saw a vision of dry bones coming to life?",a:["Ezekiel","Amos","Hosea","Micah"],correct:0,why:"Ezekiel chapter 37 records the vision of the valley of dry bones."},
+{level:"Advanced",q:"Which congregation received counsel about being lukewarm?",a:["Smyrna","Ephesus","Laodicea","Pergamum"],correct:2,why:"Revelation 3:14-16 contains Jesus' message to Laodicea."},
+{level:"Advanced",q:"Who was the high priest when Samuel was serving as a boy?",a:["Eli","Abiathar","Zadok","Caiaphas"],correct:0,why:"Samuel ministered to Jehovah under Eli (1 Samuel 2:11)."},
+{level:"Advanced",q:"Which Bible book describes rebuilding Jerusalem's walls under Nehemiah?",a:["Ezra","Nehemiah","Esther","Haggai"],correct:1,why:"Nehemiah led the rebuilding of Jerusalem's walls."},
+{level:"Advanced",q:"At which river was Jesus baptized?",a:["Euphrates","Nile","Jordan","Tigris"],correct:2,why:"Jesus was baptized in the Jordan River (Matthew 3:13-17)."}
 ];
 
 export default function Home() {
@@ -69,6 +87,13 @@ export default function Home() {
   const [newGoal, setNewGoal] = useState("");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [quizLevel, setQuizLevel] = useState("Beginner");
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizChoice, setQuizChoice] = useState(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const [quizBest, setQuizBest] = useState({});
+
 
 
 
@@ -190,6 +215,8 @@ export default function Home() {
       controller.abort();
     };
   }, [session]);
+
+  useEffect(() => { try { setQuizBest(JSON.parse(localStorage.getItem("bible-quiz-best") || "{}")); } catch { setQuizBest({}); } }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -414,6 +441,20 @@ export default function Home() {
           <label>Answer / back of card<textarea rows={2} value={newCardAnswer} onChange={e=>setNewCardAnswer(e.target.value)} placeholder="Write the answer in your own words..." /></label>
           <button type="submit" disabled={!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim()}>Add memory card</button>
         </form>
+      </section>
+
+      <section className="panel bible-quiz">
+        <p className="eyebrow">TEST WHAT YOU HAVE LEARNED</p><h2>Bible quiz challenge</h2>
+        <p className="muted plan-intro">A little challenge to strengthen your Bible knowledge. Choose a level and answer five questions.</p>
+        <div className="quiz-levels">{["Beginner","Intermediate","Advanced"].map(level=><button type="button" key={level} className={quizLevel===level?"":"secondary"} onClick={()=>{setQuizLevel(level);setQuizIndex(0);setQuizChoice(null);setQuizScore(0);setQuizFinished(false);}}>{level}</button>)}</div>
+        <div className="quiz-best">Personal best: {quizBest[quizLevel]||0}/5</div>
+        {quizFinished ? <div className="quiz-result"><span className="quiz-trophy">🏆</span><strong>{quizScore} out of 5</strong><p>{quizScore===5?"Excellent work! You got every answer right.":quizScore>=3?"Good effort! Keep learning and growing.":"Keep going. Every question is a chance to learn."}</p><button type="button" onClick={()=>{setQuizIndex(0);setQuizChoice(null);setQuizScore(0);setQuizFinished(false);}}>Try again</button></div> : (()=>{const questions=QUIZ_QUESTIONS.filter(item=>item.level===quizLevel);const q=questions[quizIndex];return <div className="quiz-question">
+          <div className="quiz-progress"><span>QUESTION {quizIndex+1} OF 5</span><span>Score: {quizScore}</span></div>
+          <div className="quiz-track"><i style={{width:((quizIndex+1)/5*100)+"%"}}/></div>
+          <h3>{q.q}</h3>
+          <div className="quiz-options">{q.a.map((option,index)=><button type="button" key={option} disabled={quizChoice!==null} className={quizChoice===null?"quiz-option":index===q.correct?"quiz-option correct":quizChoice===index?"quiz-option incorrect":"quiz-option"} onClick={()=>{setQuizChoice(index);if(index===q.correct)setQuizScore(v=>v+1);}}><span>{String.fromCharCode(65+index)}</span>{option}{quizChoice!==null&&index===q.correct?<b>✓</b>:null}</button>)}</div>
+          {quizChoice!==null&&<div className="quiz-feedback"><strong>{quizChoice===q.correct?"Correct!":"Not quite. Keep learning!"}</strong><p>{q.why}</p><button type="button" onClick={()=>{if(quizIndex===4){const finalScore=quizScore;setQuizFinished(true);setQuizBest(prev=>{const next={...prev,[quizLevel]:Math.max(prev[quizLevel]||0,finalScore)};localStorage.setItem("bible-quiz-best",JSON.stringify(next));return next;});}else{setQuizIndex(v=>v+1);setQuizChoice(null);}}}>{quizIndex===4?"See my result":"Next question →"}</button></div>}
+        </div>})()}
       </section>
 
       <section className="panel spiritual-goals">
