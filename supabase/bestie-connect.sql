@@ -148,3 +148,8 @@ create policy "Users can update their own profile"
 on public.bestie_profiles for update to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
+
+-- Optional personal profile theme, used by the app's profile theme picker.
+alter table public.bestie_profiles
+  add column if not exists theme text not null default 'lavender'
+  check (theme in ('lavender','ocean','sunrise','forest'));
