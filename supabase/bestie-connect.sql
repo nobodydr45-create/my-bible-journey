@@ -107,3 +107,44 @@ revoke all on function public.create_bestie_invite() from public;
 revoke all on function public.join_bestie_invite(text) from public;
 grant execute on function public.create_bestie_invite() to authenticated;
 grant execute on function public.join_bestie_invite(text) to authenticated;
+
+-- Private profile cards: users can edit their own profile and view only
+-- their own profile plus the profile of their connected bestie.
+create table if not exists public.bestie_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Bible Journey Friend'
+    check (char_length(display_name) between 1 and 40),
+  avatar text not null default '💜'
+    check (char_length(avatar) between 1 and 8),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.bestie_profiles enable row level security;
+revoke all on public.bestie_profiles from anon;
+grant select, insert, update on public.bestie_profiles to authenticated;
+
+drop policy if exists "Users can view their own and connected bestie profiles" on public.bestie_profiles;
+create policy "Users can view their own and connected bestie profiles"
+on public.bestie_profiles for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1 from public.bestie_connections c
+    where c.status = 'connected'
+      and (
+        (c.owner_id = (select auth.uid()) and c.partner_id = bestie_profiles.user_id)
+        or (c.partner_id = (select auth.uid()) and c.owner_id = bestie_profiles.user_id)
+      )
+  )
+);
+
+drop policy if exists "Users can create their own profile" on public.bestie_profiles;
+create policy "Users can create their own profile"
+on public.bestie_profiles for insert to authenticated
+with check (user_id = (select auth.uid()));
+
+drop policy if exists "Users can update their own profile" on public.bestie_profiles;
+create policy "Users can update their own profile"
+on public.bestie_profiles for update to authenticated
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
