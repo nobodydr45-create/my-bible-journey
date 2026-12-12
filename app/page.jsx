@@ -435,8 +435,14 @@ export default function Home() {
         <h1>My Bible Journey</h1>
         <p className="intro">Make time for the Word. Keep track of what you learn.</p>
       </header>
-      <nav className="feature-nav" aria-label="Feature navigation">
-        <a href="#overview">Overview</a><a href="#daily">Daily</a><a href="#plan">Reading plan</a><a href="#memory">Memory</a><a href="#references">Scriptures</a><a href="#assistant">Study helper</a><a href="#quiz">Quiz</a><a href="#goals">Goals</a><a href="#library">Bible library</a><a href="#history">History</a>
+      <nav className="feature-nav" aria-label="Main navigation">
+        <div className="sidebar-brand"><span className="sidebar-mark">✦</span><span><strong>My Bible Journey</strong><small>Your personal study space</small></span></div>
+        <p className="nav-group-label">YOUR JOURNEY</p>
+        <a href="#overview"><span>◫</span> Overview</a><a href="#daily"><span>☀</span> Daily scripture</a><a href="#plan"><span>▤</span> Reading plan</a><a href="#calendar"><span>▦</span> Activity calendar</a>
+        <p className="nav-group-label">STUDY TOOLS</p>
+        <a href="#library"><span>▣</span> Bible library</a><a href="#memory"><span>◇</span> Memory cards</a><a href="#assistant"><span>✧</span> Study helper</a><a href="#references"><span>⌕</span> Cross-references</a><a href="#topics"><span>◎</span> Topic explorer</a><a href="#characters"><span>♙</span> Bible characters</a><a href="#quiz"><span>✎</span> Bible quiz</a>
+        <p className="nav-group-label">MY RECORDS</p>
+        <a href="#goals"><span>⚑</span> Spiritual goals</a><a href="#insights"><span>◷</span> Study insights</a><a href="#report"><span>▥</span> Monthly report</a><a href="#history"><span>▧</span> Study history</a>
       </nav>
 
       <section className="panel auth">
