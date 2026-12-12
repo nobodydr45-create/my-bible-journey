@@ -643,7 +643,7 @@ export default function Home() {
         let extraDataMessage = "";
         const { data: journeyData, error: journeyError } = await supabase
           .from("user_study_data")
-          .select("bookmarks, read_chapters, meeting_records, scripture_memory_cards, spiritual_goals")
+          .select("bookmarks, read_chapters, meeting_records, scripture_memory_cards, spiritual_goals, planner_tasks, research_notes")
           .eq("user_id", session.user.id)
           .maybeSingle();
         if (journeyError) {
@@ -656,10 +656,24 @@ export default function Home() {
           const localGoals = JSON.parse(localStorage.getItem("bible-spiritual-goals") || "[]");
           const cloudCards = Array.isArray(journeyData.scripture_memory_cards) ? journeyData.scripture_memory_cards : [];
           const cloudGoals = Array.isArray(journeyData.spiritual_goals) ? journeyData.spiritual_goals : [];
+          const localPlanner = JSON.parse(localStorage.getItem("bible-weekly-planner") || "[]");
+          const localResearch = JSON.parse(localStorage.getItem("bible-research-notes") || "[]");
+          const cloudPlanner = Array.isArray(journeyData.planner_tasks) ? journeyData.planner_tasks : [];
+          const cloudResearch = Array.isArray(journeyData.research_notes) ? journeyData.research_notes : [];
+          const mergeById = (cloudItems, localItems) => {
+            const ids = new Set(cloudItems.map(item => item.id));
+            return [...cloudItems, ...localItems.filter(item => !ids.has(item.id))];
+          };
+          const nextPlanner = mergeById(cloudPlanner, localPlanner);
+          const nextResearch = mergeById(cloudResearch, localResearch);
           const nextCards = cloudCards.length ? cloudCards : (localCards.length ? localCards : STARTER_MEMORY_CARDS);
           const nextGoals = cloudGoals.length ? cloudGoals : localGoals;
           setMemoryCards(nextCards);
           setSpiritualGoals(nextGoals);
+          setPlannerTasks(nextPlanner);
+          setResearchNotes(nextResearch);
+          localStorage.setItem("bible-weekly-planner", JSON.stringify(nextPlanner));
+          localStorage.setItem("bible-research-notes", JSON.stringify(nextResearch));
           localStorage.setItem("bible-bookmarks", JSON.stringify(journeyData.bookmarks || []));
           localStorage.setItem("bible-read-chapters", JSON.stringify(journeyData.read_chapters || []));
           localStorage.setItem("bible-meeting-prep", JSON.stringify(journeyData.meeting_records || []));
@@ -707,6 +721,8 @@ export default function Home() {
     localStorage.setItem("bible-bookmarks", JSON.stringify(bookmarks));
     localStorage.setItem("bible-read-chapters", JSON.stringify(readChapters));
     localStorage.setItem("bible-meeting-prep", JSON.stringify(meetingRecords));
+    localStorage.setItem("bible-weekly-planner", JSON.stringify(plannerTasks));
+    localStorage.setItem("bible-research-notes", JSON.stringify(researchNotes));
     const saveJourneyData = async () => {
       const { error } = await supabase.from("user_study_data").upsert({
         user_id: session.user.id,
@@ -715,12 +731,14 @@ export default function Home() {
         meeting_records: meetingRecords,
         scripture_memory_cards: memoryCards,
         spiritual_goals: spiritualGoals,
+        planner_tasks: plannerTasks,
+        research_notes: researchNotes,
         updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
       if (error) setAuthMessage("Your study history is synced, but Bible tools cloud backup failed: " + error.message);
     };
     saveJourneyData();
-  }, [session, cloudReady, bookmarks, readChapters, meetingRecords, memoryCards, spiritualGoals]);
+  }, [session, cloudReady, bookmarks, readChapters, meetingRecords, memoryCards, spiritualGoals, plannerTasks, researchNotes]);
 
   async function saveDailyReflection(event) {
     event.preventDefault();
@@ -1251,7 +1269,7 @@ export default function Home() {
                 {item.conclusion && <p><strong>Conclusion</strong>{item.conclusion}</p>}
               </article>)}
         </div>
-        <p className="bible-footnote">Your notes are saved on this device and added to your study history. When signed in, new notes are also backed up to your account.</p>
+        <p className="bible-footnote">Your research notebook is saved on this device and backed up to your account whenever cloud sync is active.</p>
       </section>
 
       <section id="planner" className="panel weekly-planner">
@@ -1273,7 +1291,7 @@ export default function Home() {
         <div className="planner-week">
           {Array.from({length:7},(_,index)=>{const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);const day=new Date(monday);day.setDate(monday.getDate()+index);const key=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");const tasks=plannerTasks.filter(task=>task.date===key);return <section className="planner-day" key={key}><div className="planner-day-head"><div><small>{day.toLocaleDateString(undefined,{weekday:"long"})}</small><strong>{day.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</strong></div><span>{tasks.filter(task=>task.done).length}/{tasks.length}</span></div>{tasks.length===0?<p className="planner-empty">Nothing planned yet</p>:tasks.map(task=><div className={"planner-task"+(task.done?" completed":"")} key={task.id}><label><input type="checkbox" checked={task.done} onChange={event=>{const next=plannerTasks.map(item=>item.id===task.id?{...item,done:event.target.checked}:item);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}/><span>{task.title}</span></label><button type="button" className="secondary" aria-label={"Delete "+task.title} onClick={()=>{const next=plannerTasks.filter(item=>item.id!==task.id);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}>×</button></div>)}</section>;})}
         </div>
-        <p className="bible-footnote">Your planner is saved on this device. Tasks scheduled outside the current week remain saved and will appear when their week comes around.</p>
+        <p className="bible-footnote">Your planner is saved on this device and backed up to your account whenever cloud sync is active. Tasks scheduled outside the current week remain saved and will appear when their week comes around.</p>
       </section>
 
       <section id="timer" className="panel study-timer">
