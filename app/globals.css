@@ -456,3 +456,23 @@ button:hover,.bible-open:hover{background:#365d75}
 .bestie-avatar-picker button{min-width:0;padding:9px 2px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:12px;background:rgba(255,255,255,.55);font-size:22px}
 .bestie-avatar-picker button.selected{border:2px solid #9b7bc4;background:rgba(166,134,212,.18);transform:translateY(-2px)}
 @media(max-width:390px){.bestie-profile-card{padding:13px}.bestie-avatar-picker{gap:5px}.bestie-avatar-picker button{font-size:19px;padding:8px 1px}}
+
+/* Personal achievement collection and profile themes */
+.bestie-profile-preview.theme-lavender{background:linear-gradient(145deg,#f0e7ff,#d8c3f5)}
+.bestie-profile-preview.theme-ocean{background:linear-gradient(145deg,#dff5ff,#a9d9ed)}
+.bestie-profile-preview.theme-sunrise{background:linear-gradient(145deg,#fff0df,#ffd0a8)}
+.bestie-profile-preview.theme-forest{background:linear-gradient(145deg,#e3f3e8,#b8ddc4)}
+.bestie-theme-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.bestie-theme-picker button{display:grid;justify-items:center;gap:6px;padding:9px 4px;border:1px solid var(--line,rgba(150,140,170,.2));border-radius:12px;background:rgba(255,255,255,.55);font-size:10px;font-weight:700}
+.bestie-theme-picker button.selected{border:2px solid #9b7bc4;background:rgba(166,134,212,.13)}
+.bestie-theme-picker i{display:block;width:100%;height:25px;border-radius:8px}
+.bestie-badge-collection{margin-top:18px;padding-top:15px;border-top:1px solid var(--line,rgba(150,140,170,.18))}
+.bestie-badge-collection .section-head h3{margin:0}
+.bestie-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.bestie-badge-grid>div{display:grid;justify-items:start;gap:5px;min-width:0;padding:11px;border:1px solid var(--line,rgba(150,140,170,.18));border-radius:14px;background:rgba(255,255,255,.48);opacity:.58}
+.bestie-badge-grid>div.earned{opacity:1;border-color:rgba(166,134,212,.45);background:rgba(166,134,212,.12);animation:bestiePop .4s ease-out both}
+.bestie-badge-grid span{font-size:23px}
+.bestie-badge-grid strong{font-size:11px}
+.bestie-badge-grid small{font-size:9px;line-height:1.4;color:var(--muted,#999)}
+.bestie-badge-grid b{font-size:8px;letter-spacing:.5px;color:#8066a5}
+@media(max-width:390px){.bestie-theme-picker{gap:4px}.bestie-theme-picker button{font-size:9px;padding:7px 2px}.bestie-badge-grid{gap:6px}.bestie-badge-grid>div{padding:9px}}
