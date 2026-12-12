@@ -281,6 +281,22 @@ export default function Home() {
     }
   }
 
+  const totalBibleChapters = BIBLE_BOOKS.reduce((total, book) => total + book[2], 0);
+  const readingPercent = Math.round((readChapters.length / totalBibleChapters) * 100);
+  const completedGoals = spiritualGoals.filter(goal => goal.done).length;
+  const studyDates = [...new Set(entries.map(entry => entry.date).filter(Boolean))].sort().reverse();
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const yesterdayKey = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  let studyStreak = 0;
+  if (studyDates.length && (studyDates[0] === todayKey || studyDates[0] === yesterdayKey)) {
+    let expected = new Date(studyDates[0] + "T00:00:00Z");
+    for (const day of studyDates) {
+      if (day !== expected.toISOString().slice(0, 10)) break;
+      studyStreak += 1;
+      expected.setUTCDate(expected.getUTCDate() - 1);
+    }
+  }
+
   return (
     <main className="page">
       <header className="top">
@@ -305,6 +321,17 @@ export default function Home() {
         )}
       </section>
 
+
+      <section className="panel progress-dashboard">
+        <p className="eyebrow">YOUR JOURNEY AT A GLANCE</p>
+        <h2>My spiritual progress</h2>
+        <div className="progress-grid">
+          <article className="progress-tile"><span>📖</span><strong>{readingPercent}%</strong><small>Bible reading progress</small><div className="progress-track"><i style={{width: readingPercent + "%"}} /></div><small>{readChapters.length} of {totalBibleChapters} chapters</small></article>
+          <article className="progress-tile"><span>🔥</span><strong>{studyStreak}</strong><small>Day study streak</small><small>{studyStreak === 1 ? "Keep the rhythm going" : studyStreak > 1 ? "Wonderful consistency" : "Start a fresh streak today"}</small></article>
+          <article className="progress-tile"><span>🎯</span><strong>{completedGoals}/{spiritualGoals.length}</strong><small>Goals completed</small><small>{spiritualGoals.length ? "Keep moving forward" : "Add your first goal below"}</small></article>
+          <article className="progress-tile"><span>🔖</span><strong>{bookmarks.length}</strong><small>Saved scriptures</small><small>Verses to revisit and reflect on</small></article>
+        </div>
+      </section>
 
       <section className="panel daily-scripture">
         <p className="eyebrow">A MOMENT IN THE WORD</p><h2>Today's scripture</h2>
