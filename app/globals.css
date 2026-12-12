@@ -315,3 +315,32 @@ button:hover,.bible-open:hover{background:#365d75}
 .planner-task button{width:28px;height:28px;padding:0;border-radius:9px;font-size:17px;flex:0 0 auto}
 @media(min-width:620px){.planner-add{grid-template-columns:1.4fr 1fr auto;align-items:end}.planner-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.planner-add{padding:14px}.planner-summary strong{font-size:18px}}
+
+
+/* Bestie Connect */
+.bestie-connect{max-width:760px;margin-left:auto;margin-right:auto}
+.bestie-connect>.tool-back{display:flex;width:max-content}
+.bestie-connect>h2{margin:5px 0 8px}
+.bestie-connect>.muted{line-height:1.65;max-width:620px}
+.bestie-locked,.bestie-invite,.bestie-connected{margin:20px 0;padding:18px;border:1px solid #e6e0f0;border-radius:17px;background:#faf8ff}
+.bestie-locked p,.bestie-invite p{font-size:12px;line-height:1.65;color:#68717b}
+.bestie-invite{display:grid;gap:10px}
+.bestie-invite>button{justify-self:start}
+.bestie-code{padding:15px;border:1px dashed #b7a4d7;border-radius:13px;background:#fff;color:#684b91;text-align:center;font-size:27px;font-weight:900;letter-spacing:5px}
+.bestie-connected{display:flex;align-items:center;gap:12px;background:#f4fbf7;border-color:#d7ebdf}
+.bestie-connected>span{font-size:28px}
+.bestie-connected>div{display:grid;gap:4px}
+.bestie-connected small{color:#6b7880;font-size:11px}
+.bestie-compose,.bestie-join{display:grid;gap:13px;margin:18px 0;padding:17px;border:1px solid #e5e7eb;border-radius:16px;background:#fafbfb}
+.bestie-compose label,.bestie-join label{display:grid;gap:7px;font-size:12px;font-weight:800;color:#374151}
+.bestie-compose select,.bestie-compose textarea,.bestie-join input{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#202123;font:inherit;font-size:13px}
+.bestie-compose textarea{resize:vertical;line-height:1.55}
+.bestie-compose button,.bestie-join button{justify-self:start}
+.bestie-feed{display:grid;gap:12px;margin-top:22px}
+.bestie-feed .section-head h3{margin:0;font-size:18px}
+.bestie-post{padding:15px;border:1px solid #e7e1ef;border-radius:14px;background:#fff}
+.bestie-post small{color:#7d718b;font-size:10px}
+.bestie-post p{margin:9px 0 0;color:#374151;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.bestie-status{padding:11px 13px;border-radius:11px;background:#eef5f8;color:#365d75;font-size:12px;line-height:1.5}
+@media(min-width:620px){.bestie-compose{grid-template-columns:1fr 1fr}.bestie-compose label:nth-child(2){grid-column:1/-1}.bestie-compose button{grid-column:1/-1}}
+@media(max-width:520px){.bestie-compose,.bestie-join,.bestie-invite{padding:14px}.bestie-code{font-size:23px}}
