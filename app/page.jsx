@@ -169,7 +169,7 @@ export default function Home() {
   async function shareBestieChallenge() {
     if (!bestieConnection || !session || !supabase) return;
     setBestieBusy(true); setBestieStatus("");
-    const content = "CHALLENGE: " + bestieChallengeTitle + "\\n7 days of reading together, encouraging each other, and sharing one lesson each day.\n\nReading plan:\n" + bestieChallengePlan.map((ref,i)=>"Day " + (i+1) + ": " + ref).join("\\n");
+    const content = ["CHALLENGE: " + bestieChallengeTitle,"7 days of reading together, encouraging each other, and sharing one lesson each day.","","Reading plan:",...bestieChallengePlan.map((ref,i)=>"Day " + (i+1) + ": " + ref)].join("\n");
     const { data, error } = await supabase.from("bestie_shared_updates").insert({connection_id:bestieConnection.id,author_id:session.user.id,update_type:"shared_goal",content}).select("id, author_id, update_type, content, created_at").single();
     if (error) setBestieStatus("Could not start the challenge. Please try again.");
     else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Your 7-day challenge has started! 💜"); }
@@ -180,7 +180,7 @@ export default function Home() {
     if (bestieChallengeCheckins >= 7) { setBestieStatus("You have logged all 7 challenge check-ins. Amazing consistency!"); return; }
     setBestieBusy(true); setBestieStatus("");
     const day = bestieChallengeCheckins + 1;
-    const content = "CHALLENGE CHECK-IN: " + bestieChallengeTitle + "\\nDay " + day + " of 7 • Reading: " + bestieChallengePlan[day-1] + "\\nOne lesson I learned: ";
+    const content = ["CHALLENGE CHECK-IN: " + bestieChallengeTitle,"Day " + day + " of 7 • Reading: " + bestieChallengePlan[day-1],"One lesson I learned: "].join("\n");
     const { data, error } = await supabase.from("bestie_shared_updates").insert({connection_id:bestieConnection.id,author_id:session.user.id,update_type:"reading_plan",content}).select("id, author_id, update_type, content, created_at").single();
     if (error) setBestieStatus("Could not save your check-in. Please try again.");
     else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Day " + day + " check-in shared with your bestie!"); }
