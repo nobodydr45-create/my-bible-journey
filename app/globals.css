@@ -50,3 +50,17 @@
 .cross-reference-list .topic-reference span{display:flex;flex-direction:column;gap:4px}
 .cross-reference-list .topic-reference small{color:var(--muted,#9ca3af)}
 .cross-reference-list .topic-reference b{font-size:1.15rem}
+
+
+/* Monthly spiritual progress report */
+.monthly-report{overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f7f3ff 100%)}
+.report-spark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--lime);color:var(--night);font-size:20px;flex-shrink:0}
+.report-month-label{display:grid;gap:8px;margin:12px 0;font-size:12px;font-weight:800}
+.report-month-label select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+.report-month-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin:15px 0 0}
+.report-grid{margin-top:12px}
+.report-extra{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.report-extra>span{font-size:22px}
+.report-extra div{display:grid;gap:3px}
+.report-extra strong{font-family:'Space Grotesk',sans-serif;font-size:21px}
+.report-extra small{font-size:11px;color:var(--muted)}
