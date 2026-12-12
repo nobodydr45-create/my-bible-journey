@@ -27,6 +27,12 @@ const STARTER_PLAN = [
   {day:6,book:"Luke",chapter:15,focus:"Jehovah's mercy"},
   {day:7,book:"John",chapter:17,focus:"Getting to know Jehovah"}
 ];
+const STARTER_MEMORY_CARDS = [
+  {id:"starter-1",reference:"Psalm 23:1",question:"Who is described as our Shepherd?",answer:"Jehovah is our Shepherd, so we can trust his care and guidance."},
+  {id:"starter-2",reference:"Proverbs 3:5, 6",question:"What should we do when we need direction?",answer:"Trust in Jehovah with all our heart and take him into account in all our ways."},
+  {id:"starter-3",reference:"Matthew 6:33",question:"What should we keep seeking first?",answer:"The Kingdom and Jehovah's righteousness."},
+  {id:"starter-4",reference:"Philippians 4:6, 7",question:"What can help us when we feel anxious?",answer:"Pray to Jehovah about our concerns and trust in the peace he gives."}
+];
 
 export default function Home() {
   const [session, setSession] = useState(null);
@@ -53,6 +59,15 @@ export default function Home() {
   const [dailyReflection, setDailyReflection] = useState("");
   const [journalQuestion, setJournalQuestion] = useState("");
   const [journalApplication, setJournalApplication] = useState("");
+  const [memoryCards, setMemoryCards] = useState([]);
+  const [activeMemoryCard, setActiveMemoryCard] = useState(0);
+  const [showMemoryAnswer, setShowMemoryAnswer] = useState(false);
+  const [newCardReference, setNewCardReference] = useState("");
+  const [newCardQuestion, setNewCardQuestion] = useState("");
+  const [newCardAnswer, setNewCardAnswer] = useState("");
+  const [spiritualGoals, setSpiritualGoals] = useState([]);
+  const [newGoal, setNewGoal] = useState("");
+
 
 
 
@@ -60,6 +75,12 @@ export default function Home() {
   useEffect(() => {
     const savedBookmarks = localStorage.getItem("bible-bookmarks");
     const savedMeetings = localStorage.getItem("bible-meeting-prep");
+    const savedCards = localStorage.getItem("bible-memory-cards");
+    if (savedCards) { try { setMemoryCards(JSON.parse(savedCards)); } catch { localStorage.removeItem("bible-memory-cards"); } }
+    else setMemoryCards(STARTER_MEMORY_CARDS);
+    const savedGoals = localStorage.getItem("bible-spiritual-goals");
+    if (savedGoals) { try { setSpiritualGoals(JSON.parse(savedGoals)); } catch { localStorage.removeItem("bible-spiritual-goals"); } }
+
     if (savedBookmarks) { try { setBookmarks(JSON.parse(savedBookmarks)); } catch { localStorage.removeItem("bible-bookmarks"); } }
     if (savedMeetings) { try { setMeetingRecords(JSON.parse(savedMeetings)); } catch { localStorage.removeItem("bible-meeting-prep"); } }
     const savedRead = localStorage.getItem("bible-read-chapters");
@@ -305,6 +326,36 @@ export default function Home() {
           })}
         </div>
         <p className="plan-count">{STARTER_PLAN.filter(item=>readChapters.includes((item.book==="Psalm"?"Psalms":item.book)+" "+item.chapter)).length} of 7 readings completed</p>
+      </section>
+
+      <section className="panel memory-cards">
+        <p className="eyebrow">HIDE IT, RECALL IT, LEARN IT</p><h2>Scripture memory cards</h2>
+        <p className="muted plan-intro">Try to answer from memory before revealing the back of each card.</p>
+        {memoryCards.length ? <div className="memory-card">
+          <span className="memory-reference">{memoryCards[activeMemoryCard % memoryCards.length].reference}</span>
+          <p className="memory-question">{showMemoryAnswer ? "Remember this thought" : memoryCards[activeMemoryCard % memoryCards.length].question}</p>
+          {showMemoryAnswer && <p className="memory-answer">{memoryCards[activeMemoryCard % memoryCards.length].answer}</p>}
+          <div className="memory-actions"><button type="button" className="secondary" onClick={()=>setShowMemoryAnswer(v=>!v)}>{showMemoryAnswer ? "Hide answer" : "Reveal answer"}</button><button type="button" onClick={()=>{setActiveMemoryCard(v=>(v+1)%memoryCards.length);setShowMemoryAnswer(false);}}>Next card →</button></div>
+          <small className="memory-counter">Card {(activeMemoryCard % memoryCards.length)+1} of {memoryCards.length}</small>
+        </div> : <p className="muted">Add your first scripture memory card below.</p>}
+        <form className="study-form add-memory-form" onSubmit={e=>{e.preventDefault();if(!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim())return;const next=[...memoryCards,{id:crypto.randomUUID(),reference:newCardReference.trim(),question:newCardQuestion.trim(),answer:newCardAnswer.trim()}];setMemoryCards(next);setActiveMemoryCard(next.length-1);setShowMemoryAnswer(false);setNewCardReference("");setNewCardQuestion("");setNewCardAnswer("");}}>
+          <strong className="form-subtitle">Create your own card</strong>
+          <label>Scripture reference<input value={newCardReference} onChange={e=>setNewCardReference(e.target.value)} placeholder="e.g. John 17:3" /></label>
+          <label>Question / front of card<input value={newCardQuestion} onChange={e=>setNewCardQuestion(e.target.value)} placeholder="What does this scripture teach?" /></label>
+          <label>Answer / back of card<textarea rows={2} value={newCardAnswer} onChange={e=>setNewCardAnswer(e.target.value)} placeholder="Write the answer in your own words..." /></label>
+          <button type="submit" disabled={!newCardReference.trim()||!newCardQuestion.trim()||!newCardAnswer.trim()}>Add memory card</button>
+        </form>
+      </section>
+
+      <section className="panel spiritual-goals">
+        <p className="eyebrow">SMALL STEPS, MEANINGFUL GROWTH</p><h2>My spiritual goals</h2>
+        <p className="muted plan-intro">Choose a realistic goal, then mark it complete when you reach it.</p>
+        <form className="goal-entry" onSubmit={e=>{e.preventDefault();if(!newGoal.trim())return;setSpiritualGoals(prev=>[{id:crypto.randomUUID(),title:newGoal.trim(),done:false},...prev]);setNewGoal("");}}>
+          <input aria-label="New spiritual goal" value={newGoal} onChange={e=>setNewGoal(e.target.value)} placeholder="e.g. Read one Bible chapter each day" />
+          <button type="submit" disabled={!newGoal.trim()}>Add goal</button>
+        </form>
+        {spiritualGoals.length ? <div className="goal-list">{spiritualGoals.map(goal=><article className={`goal-item ${goal.done?"goal-done":""}`} key={goal.id}><label className="goal-check"><input type="checkbox" checked={goal.done} onChange={e=>setSpiritualGoals(prev=>prev.map(item=>item.id===goal.id?{...item,done:e.target.checked}:item))}/><span>{goal.title}</span></label><button type="button" className="delete" onClick={()=>setSpiritualGoals(prev=>prev.filter(item=>item.id!==goal.id))}>Remove</button></article>)}</div> : <p className="muted empty-small">Your goals will appear here. Start with one small, achievable step.</p>}
+        {spiritualGoals.length>0&&<p className="plan-count">{spiritualGoals.filter(goal=>goal.done).length} of {spiritualGoals.length} goals completed</p>}
       </section>
 
       <section className="panel bible-library">
