@@ -175,16 +175,14 @@ export default function Home() {
     else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Your 7-day challenge has started! 💜"); }
     setBestieBusy(false);
   }
-  async function checkInBestieChallenge() {
-    if (!bestieConnection || !session || !supabase || !activeBestieChallenge) return;
+  function checkInBestieChallenge() {
+    if (!activeBestieChallenge) return;
     if (bestieChallengeCheckins >= 7) { setBestieStatus("You have logged all 7 challenge check-ins. Amazing consistency!"); return; }
-    setBestieBusy(true); setBestieStatus("");
     const day = bestieChallengeCheckins + 1;
-    const content = ["CHALLENGE CHECK-IN: " + bestieChallengeTitle,"Day " + day + " of 7 • Reading: " + bestieChallengePlan[day-1],"One lesson I learned: "].join("\n");
-    const { data, error } = await supabase.from("bestie_shared_updates").insert({connection_id:bestieConnection.id,author_id:session.user.id,update_type:"reading_plan",content}).select("id, author_id, update_type, content, created_at").single();
-    if (error) setBestieStatus("Could not save your check-in. Please try again.");
-    else { setBestieUpdates(prev=>[data,...prev]); setBestieStatus("Day " + day + " check-in shared with your bestie!"); }
-    setBestieBusy(false);
+    setBestieKind("reading_plan");
+    setBestieMessage("CHALLENGE CHECK-IN: " + bestieChallengeTitle + "\\nDay " + day + " of 7 • Reading: " + bestieChallengePlan[day-1] + "\\nOne lesson I learned: ");
+    setBestieStatus("Add your personal lesson, then share your check-in below. 💜");
+    document.querySelector(".bestie-compose")?.scrollIntoView({behavior:"smooth",block:"center"});
   }
 
   useEffect(() => {
