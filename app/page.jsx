@@ -372,6 +372,20 @@ export default function Home() {
     }
   }
 
+  const studyCount = entries.length;
+  const totalStudyWords = entries.reduce((sum, entry) => sum + ((entry.notes || "").trim().split(/\\s+/).filter(Boolean).length), 0);
+  const averageStudyWords = studyCount ? Math.round(totalStudyWords / studyCount) : 0;
+  const bookStudyCounts = BIBLE_BOOKS.map(([name]) => ({name, count: entries.filter(entry => new RegExp("\\b" + name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "\\b", "i").test(entry.passage || "")).length})).filter(item => item.count > 0).sort((a,b) => b.count-a.count);
+  const favouriteStudyBook = bookStudyCounts[0]?.name || "";
+  const latestStudy = entries[0];
+  const reflectionCount = entries.filter(entry => (entry.notes || "").trim().length > 0).length + meetingRecords.filter(item => (item.notes || "").trim().length > 0).length;
+  const studyInsight = studyCount === 0
+    ? "Your first study session will start building your personal insights here."
+    : studyStreak >= 3
+      ? "You've been building a steady study rhythm. Keep protecting that time."
+      : favouriteStudyBook
+        ? "You've returned to " + favouriteStudyBook + " most often in your saved passage titles. Explore another Bible book next."
+        : "You're building your study record. Add a few passage references to uncover more patterns.";
   const activityDates = new Set([...entries.map(item => item.date), ...meetingRecords.map(item => item.date)].filter(Boolean));
   const calendarYear = calendarMonth.getFullYear();
   const calendarMonthIndex = calendarMonth.getMonth();
@@ -416,6 +430,21 @@ export default function Home() {
           <article className="progress-tile"><span>🎯</span><strong>{completedGoals}/{spiritualGoals.length}</strong><small>Goals completed</small><small>{spiritualGoals.length ? "Keep moving forward" : "Add your first goal below"}</small></article>
           <article className="progress-tile"><span>🔖</span><strong>{bookmarks.length}</strong><small>Saved scriptures</small><small>Verses to revisit and reflect on</small></article>
         </div>
+      </section>
+
+      <section className="panel study-insights">
+        <p className="eyebrow">YOUR PERSONAL STUDY PATTERNS</p>
+        <h2>Personal study insights</h2>
+        <p className="muted plan-intro">A snapshot of what your saved study sessions reveal. Your insights update as you add notes and passages.</p>
+        <div className="insights-grid">
+          <article className="insight-card"><span>📝</span><strong>{studyCount}</strong><small>Study sessions saved</small></article>
+          <article className="insight-card"><span>💡</span><strong>{reflectionCount}</strong><small>Sessions with reflections</small></article>
+          <article className="insight-card"><span>✍️</span><strong>{averageStudyWords}</strong><small>Average words in study notes</small></article>
+          <article className="insight-card"><span>📚</span><strong>{favouriteStudyBook || "Not yet"}</strong><small>Most revisited book in passage titles</small></article>
+        </div>
+        <div className="insight-message"><strong>Your study insight</strong><p>{studyInsight}</p></div>
+        {latestStudy ? <div className="insight-latest"><small>YOUR LATEST SAVED STUDY</small><strong>{latestStudy.passage}</strong><span>{latestStudy.date}</span></div> : <p className="muted empty-small">Save a study session to see your latest passage here.</p>}
+        <p className="bible-footnote">Insights are calculated from your saved study journal and meeting notes on this device or synced account. They are private to your account.</p>
       </section>
 
       <section className="panel activity-calendar">
