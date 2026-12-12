@@ -185,7 +185,7 @@ export default function Home() {
     if (bestieChallengeCheckins >= 7) { setBestieStatus("You have logged all 7 challenge check-ins. Amazing consistency!"); return; }
     const day = bestieChallengeCheckins + 1;
     setBestieKind("reading_plan");
-    setBestieMessage("CHALLENGE CHECK-IN: " + bestieChallengeTitle + "\\nDay " + day + " of 7 • Reading: " + bestieChallengePlan[day-1] + "\\nOne lesson I learned: ");
+    setBestieMessage(["CHALLENGE CHECK-IN: " + bestieChallengeTitle,"Day " + day + " of 7 • Reading: " + bestieChallengePlan[day-1],"One lesson I learned: "].join("\\n"));
     setBestieStatus("Add your personal lesson, then share your check-in below. 💜");
     document.querySelector(".bestie-compose")?.scrollIntoView({behavior:"smooth",block:"center"});
   }
