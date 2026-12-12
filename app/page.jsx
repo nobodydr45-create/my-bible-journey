@@ -222,6 +222,23 @@ export default function Home() {
     {title:"Reading Captain",icon:"📖",points:50,description:"Choose the next group reading theme"},
     {title:"Faith Champion",icon:"🏆",points:100,description:"Unlock the ultimate squad title"}
   ];
+  const todayBestieKey = (() => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); })();
+  const bestieDailyMissions = [
+    {id:"read",title:"Read a Bible chapter",icon:"📖",kind:"reading_plan",prompt:"Today I read: ____\\nOne thought I want to remember: ____"},
+    {id:"lesson",title:"Share one lesson",icon:"💡",kind:"reading_plan",prompt:"A lesson from today's Bible reading: ____\\nHow I can apply it: ____"},
+    {id:"encourage",title:"Encourage your bestie",icon:"💌",kind:"encouragement",prompt:"One thing I appreciate about you today is..."}
+  ];
+  const todayMissionPrefix = "BESTIE MISSION: " + todayBestieKey + ":";
+  const todayMissionUpdates = bestieUpdates.filter(item => item.content.startsWith(todayMissionPrefix));
+  const myTodayMissionIds = bestieDailyMissions.filter(mission => todayMissionUpdates.some(item => item.author_id === session?.user?.id && item.content.startsWith(todayMissionPrefix + mission.id + ":"))).map(mission => mission.id);
+  const partnerTodayMissionIds = bestieDailyMissions.filter(mission => todayMissionUpdates.some(item => item.author_id !== session?.user?.id && item.content.startsWith(todayMissionPrefix + mission.id + ":"))).map(mission => mission.id);
+  const duoDailyMissionComplete = myTodayMissionIds.length === 3 && partnerTodayMissionIds.length === 3;
+  function prepareBestieMission(mission) {
+    setBestieKind(mission.kind);
+    setBestieMessage(todayMissionPrefix + mission.id + ":\\n" + mission.prompt);
+    setBestieStatus("Add your own words, then share the mission with your bestie. 💜");
+    document.querySelector(".bestie-compose")?.scrollIntoView({behavior:"smooth",block:"center"});
+  }
   const activeBestieChallenge = bestieUpdates.find(item => item.update_type === "shared_goal" && item.content.startsWith("CHALLENGE: " + bestieChallengeTitle));
   const bestieChallengeCheckins = activeBestieChallenge ? bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle)).length : 0;
   const bestieChallengeEntries = bestieUpdates.filter(item => item.update_type === "reading_plan" && item.content.startsWith("CHALLENGE CHECK-IN: " + bestieChallengeTitle));
@@ -882,6 +899,21 @@ export default function Home() {
               </div>
               <button type="submit" disabled={bestieBusy || !profileName.trim()}>{bestieBusy?"Saving...":"Save my profile"}</button>
             </form>
+          </div>
+          <div className="bestie-daily-missions">
+            <div className="bestie-missions-heading"><div><span>⚡ DAILY DUO QUEST</span><strong>Bestie mini missions</strong><small>Three tiny ways to grow spiritually and show up for each other.</small></div><b>{myTodayMissionIds.length + partnerTodayMissionIds.length}/6</b></div>
+            <div className="bestie-mission-score">
+              <div><strong>{myTodayMissionIds.length}/3</strong><small>Your missions</small></div>
+              <div><strong>{partnerTodayMissionIds.length}/3</strong><small>Bestie's missions</small></div>
+            </div>
+            <div className="bestie-mission-list">
+              {bestieDailyMissions.map(mission => {
+                const mine=myTodayMissionIds.includes(mission.id), theirs=partnerTodayMissionIds.includes(mission.id);
+                return <article key={mission.id} className={mine?"completed":""}><span>{mission.icon}</span><div><strong>{mission.title}</strong><small>{mine?"You completed this": "You: not yet"} · {theirs?"Bestie: done":"Bestie: pending"}</small></div><button type="button" onClick={()=>prepareBestieMission(mission)} disabled={bestieBusy || mine}>{mine?"✓ Done":"Do mission"}</button></article>;
+              })}
+            </div>
+            <div className={duoDailyMissionComplete?"bestie-duo-reward unlocked":"bestie-duo-reward"}><span>💜</span><div><strong>{duoDailyMissionComplete?"DUO POWER UNLOCKED!":"Shared reward: Duo Power"}</strong><small>{duoDailyMissionComplete?"You both completed all three missions today. Celebrate your teamwork!":"Both of you complete all three missions to unlock today's shared reward."}</small></div></div>
+            <small className="bestie-missions-note">Missions count when each person shares a matching update. Today's activity is based on the latest 50 shared posts.</small>
           </div>
           <div className="bestie-challenge-card">
             <div className="bestie-challenge-top"><span>🏆</span><div><strong>7-Day Bible Reading Challenge</strong><small>Build a reading rhythm together, one day at a time.</small></div></div>
