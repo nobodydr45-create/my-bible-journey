@@ -429,7 +429,7 @@ export default function Home() {
 
   return (
     <main className="page">
-      <header className="top">
+      <header className="top" id="home">
         <div className="mark">✦</div>
         <p className="eyebrow">YOUR PERSONAL STUDY SPACE</p>
         <h1>My Bible Journey</h1>
@@ -757,6 +757,13 @@ export default function Home() {
         )}
       </section>
       <footer>One day at a time. One lesson at a time. <span>✦</span></footer>
-    </main>
+          <nav className="mobile-tabbar" aria-label="Quick navigation">
+        <a href="#home"><span>⌂</span><small>Home</small></a>
+        <a href="#library"><span>▤</span><small>Bible</small></a>
+        <a href="#daily"><span>☀</span><small>Daily</small></a>
+        <a href="#assistant"><span>✧</span><small>Study</small></a>
+        <a href="#history"><span>▣</span><small>My study</small></a>
+      </nav>
+</main>
   );
 }
