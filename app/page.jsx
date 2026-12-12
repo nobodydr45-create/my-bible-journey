@@ -435,6 +435,9 @@ export default function Home() {
         <h1>My Bible Journey</h1>
         <p className="intro">Make time for the Word. Keep track of what you learn.</p>
       </header>
+      <nav className="feature-nav" aria-label="Feature navigation">
+        <a href="#overview">Overview</a><a href="#daily">Daily</a><a href="#plan">Reading plan</a><a href="#memory">Memory</a><a href="#references">Scriptures</a><a href="#assistant">Study helper</a><a href="#quiz">Quiz</a><a href="#goals">Goals</a><a href="#library">Bible library</a><a href="#history">History</a>
+      </nav>
 
       <section className="panel auth">
         <div className="section-head">
@@ -452,7 +455,7 @@ export default function Home() {
       </section>
 
 
-      <section className="panel progress-dashboard">
+      <section id="overview" className="panel progress-dashboard">
         <p className="eyebrow">YOUR JOURNEY AT A GLANCE</p>
         <h2>My spiritual progress</h2>
         <div className="progress-grid">
@@ -463,7 +466,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="panel study-insights">
+      <section id="insights" className="panel study-insights">
         <p className="eyebrow">YOUR PERSONAL STUDY PATTERNS</p>
         <h2>Personal study insights</h2>
         <p className="muted plan-intro">A snapshot of what your saved study sessions reveal. Your insights update as you add notes and passages.</p>
@@ -478,7 +481,7 @@ export default function Home() {
         <p className="bible-footnote">Insights are calculated from your saved study journal and meeting notes on this device or synced account. They are private to your account.</p>
       </section>
 
-      <section className="panel monthly-report">
+      <section id="report" className="panel monthly-report">
         <div className="section-head">
           <div><p className="eyebrow">YOUR MONTH, IN REVIEW</p><h2>Monthly spiritual report</h2></div>
           <span className="report-spark">✦</span>
@@ -501,7 +504,7 @@ export default function Home() {
         <p className="bible-footnote">This report uses the dates and notes in your saved study journal and meeting preparation records. It does not estimate chapters read or count activity that was not saved.</p>
       </section>
 
-      <section className="panel activity-calendar">
+      <section id="calendar" className="panel activity-calendar">
         <div className="calendar-heading">
           <div><p className="eyebrow">YOUR CONSISTENCY, IN COLOUR</p><h2>Activity calendar</h2><p className="muted">Every dot is a moment you made time for your faith.</p></div>
           <div className="calendar-nav"><button type="button" className="secondary" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex-1,1))}>‹</button><button type="button" className="secondary" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarYear,calendarMonthIndex+1,1))}>›</button></div>
@@ -513,7 +516,7 @@ export default function Home() {
         <div className="calendar-detail"><strong>{new Date(selectedCalendarDate+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</strong><p>{selectedDayEntries.length} study {selectedDayEntries.length===1?"session":"sessions"} · {selectedDayMeetings.length} meeting {selectedDayMeetings.length===1?"record":"records"}</p>{[...selectedDayEntries.map(item=>item.passage),...selectedDayMeetings.map(item=>item.title)].map((item,index)=><small key={index}>✦ {item}</small>)}{!selectedDayEntries.length&&!selectedDayMeetings.length&&<small>No saved activity for this date yet. Your next small step can start here.</small>}</div>
       </section>
 
-      <section className="panel daily-scripture">
+      <section id="daily" className="panel daily-scripture">
         <p className="eyebrow">A MOMENT IN THE WORD</p><h2>Today's scripture</h2>
         {(() => {
           const today = new Date().toISOString().slice(0, 10);
@@ -523,7 +526,7 @@ export default function Home() {
         })()}
       </section>
 
-      <section className="panel reading-plan">
+      <section id="plan" className="panel reading-plan">
         <p className="eyebrow">BUILD A DAILY HABIT</p><h2>7-day Bible reading plan</h2>
         <p className="muted plan-intro">A gentle one-week starter plan. Open each reading, reflect on its focus, then mark the chapter as read.</p>
         <div className="plan-list">
@@ -541,7 +544,7 @@ export default function Home() {
         <p className="plan-count">{STARTER_PLAN.filter(item=>readChapters.includes((item.book==="Psalm"?"Psalms":item.book)+" "+item.chapter)).length} of 7 readings completed</p>
       </section>
 
-      <section className="panel memory-cards">
+      <section id="memory" className="panel memory-cards">
         <p className="eyebrow">HIDE IT, RECALL IT, LEARN IT</p><h2>Scripture memory cards</h2>
         <p className="muted plan-intro">Try to answer from memory before revealing the back of each card.</p>
         {memoryCards.length ? <div className="memory-card">
@@ -560,7 +563,7 @@ export default function Home() {
         </form>
       </section>
 
-      <section className="panel character-explorer">
+      <section id="characters" className="panel character-explorer">
         <p className="eyebrow">PEOPLE • FAITH • LESSONS</p>
         <h2>Bible character explorer</h2>
         <p className="muted plan-intro">Meet people from the Bible, explore key moments in their lives, and reflect on lessons you can apply today.</p>
@@ -582,7 +585,7 @@ export default function Home() {
         {BIBLE_CHARACTERS.every(person=>!person.name.toLowerCase().includes(characterSearch.trim().toLowerCase()))&&<p className="muted">No character found. Try another name.</p>}
       </section>
 
-      <section className="panel cross-reference-explorer">
+      <section id="references" className="panel cross-reference-explorer">
         <p className="eyebrow">LET SCRIPTURE EXPLAIN SCRIPTURE</p>
         <h2>Scripture cross-reference finder</h2>
         <p className="muted plan-intro">Explore connected Bible passages by theme. Read each passage in context and compare the ideas they share.</p>
@@ -600,7 +603,7 @@ export default function Home() {
         <p className="bible-footnote">These are suggested thematic connections, not a claim that every passage quotes another. Read the surrounding verses to understand each context.</p>
       </section>
 
-      <section className="panel topic-explorer">
+      <section id="topics" className="panel topic-explorer">
         <p className="eyebrow">FIND SCRIPTURES BY SUBJECT</p>
         <h2>Bible topic explorer</h2>
         <p className="muted plan-intro">Choose a subject to find helpful Bible passages. Open each reference in the online Bible and read the surrounding verses for context.</p>
@@ -613,7 +616,7 @@ export default function Home() {
         </div>)}
       </section>
 
-      <section className="panel study-assistant">
+      <section id="assistant" className="panel study-assistant">
         <p className="eyebrow">THINK DEEPLY • APPLY PERSONALLY</p>
         <h2>Bible study assistant</h2>
         <p className="muted plan-intro">A guided study companion to help you think through a passage, prepare thoughtful answers, and find practical lessons. It uses study prompts, not AI-generated Bible explanations.</p>
@@ -641,7 +644,7 @@ export default function Home() {
         <p className="bible-footnote">Tip: Read the cited verses in your Bible, compare the context, and write answers in your own words.</p>
       </section>
 
-      <section className="panel bible-quiz">
+      <section id="quiz" className="panel bible-quiz">
         <p className="eyebrow">TEST WHAT YOU HAVE LEARNED</p><h2>Bible quiz challenge</h2>
         <p className="muted plan-intro">A little challenge to strengthen your Bible knowledge. Choose a level and answer five questions.</p>
         <div className="quiz-levels">{["Beginner","Intermediate","Advanced"].map(level=><button type="button" key={level} className={quizLevel===level?"":"secondary"} onClick={()=>{setQuizLevel(level);setQuizIndex(0);setQuizChoice(null);setQuizScore(0);setQuizFinished(false);}}>{level}</button>)}</div>
@@ -655,7 +658,7 @@ export default function Home() {
         </div>})()}
       </section>
 
-      <section className="panel spiritual-goals">
+      <section id="goals" className="panel spiritual-goals">
         <p className="eyebrow">SMALL STEPS, MEANINGFUL GROWTH</p><h2>My spiritual goals</h2>
         <p className="muted plan-intro">Choose a realistic goal, then mark it complete when you reach it.</p>
         <form className="goal-entry" onSubmit={e=>{e.preventDefault();if(!newGoal.trim())return;setSpiritualGoals(prev=>[{id:crypto.randomUUID(),title:newGoal.trim(),done:false},...prev]);setNewGoal("");}}>
@@ -667,7 +670,7 @@ export default function Home() {
         <p className="bible-footnote">Your goals and memory cards are backed up when you sign in and cloud sync is active.</p>
       </section>
 
-      <section className="panel bible-library">
+      <section id="library" className="panel bible-library">
         <p className="eyebrow">NEW WORLD TRANSLATION</p><h2>Bible library</h2>
         <p className="muted bible-intro">Browse all 66 books and chapters. The Bible text opens on the official JW.ORG online Bible.</p>
         <div className="bible-picker">
@@ -716,7 +719,7 @@ export default function Home() {
         </form>
       </section>
 
-      <section className="journal">
+      <section id="history" className="journal">
         <div className="section-head"><div><p className="eyebrow">YOUR RECORD</p><h2>Study history</h2></div><span className="count">{entries.length} {entries.length === 1 ? "session" : "sessions"}</span></div>
         {entries.length === 0 ? <div className="empty"><span>📖</span><h3>Your journey starts here</h3><p>Your saved study sessions will appear here.</p></div> : (
           <div className="entries">{entries.map(entry => <article className="entry" key={entry.id}><div className="entry-top"><div><p className="entry-date">{entry.date}</p><h3>{entry.passage}</h3></div><button className="delete" onClick={() => deleteEntry(entry.id)} aria-label="Delete entry">Delete</button></div>{entry.notes && <p className="entry-notes">{entry.notes}</p>}</article>)}</div>
