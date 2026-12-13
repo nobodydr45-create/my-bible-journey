@@ -840,8 +840,25 @@ export default function Home() {
 
   async function signUp() {
     if (!supabase) return setAuthMessage("Sign-in is not configured. Check the Supabase environment variables in Vercel.");
-    const { error } = await supabase.auth.signUp({ email, password });
-    setAuthMessage(error ? error.message : "Account created. Check your email if confirmation is required.");
+    if (!email.trim()) return setAuthMessage("Enter your email address first.");
+    if (password.length < 8) return setAuthMessage("Choose a password with at least 8 characters.");
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: "https://my-bible-journey-nine.vercel.app/" }
+    });
+    setAuthMessage(error ? "Account creation failed: " + error.message : "Account created. Check your inbox for the verification email before signing in.");
+  }
+
+  async function resendSignupConfirmation() {
+    if (!supabase) return setAuthMessage("Email verification is not configured.");
+    if (!email.trim()) return setAuthMessage("Enter the email address you used to create your account first.");
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: "https://my-bible-journey-nine.vercel.app/" }
+    });
+    setAuthMessage(error ? "We could not resend the verification email: " + error.message : "If that account still needs verification, a new confirmation email has been sent. Check your inbox and spam folder.");
   }
 
   async function createBestieInvite() {
@@ -1400,7 +1417,8 @@ export default function Home() {
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} /></label>
             <div className="actions"><button type="submit">Sign in</button><button type="button" className="secondary" onClick={signUp}>Create account</button></div>
             <button type="button" className="quiet" onClick={requestPasswordReset}>Forgot password?</button>
-            {authMessage && <p className="notice">{authMessage}</p>}
+            <button type="button" className="quiet" onClick={resendSignupConfirmation}>Resend verification email</button>
+            {authMessage && <p className="notice" role="status">{authMessage}</p>}
           </form>
         )}
       </section>
