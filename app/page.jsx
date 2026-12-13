@@ -815,7 +815,7 @@ export default function Home() {
     if (!supabase) return setAuthMessage("Password recovery is not configured. Please try again later.");
     if (!email.trim()) return setAuthMessage("Enter your account email address first.");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin + "/?recovery=1"
+      redirectTo: "https://my-bible-journey-nine.vercel.app/?recovery=1"
     });
     setAuthMessage(error ? "We could not send the reset email: " + error.message : "If an account uses that email, a password reset link is on its way. Check your inbox and spam folder.");
   }
