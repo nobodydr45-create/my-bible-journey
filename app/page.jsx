@@ -7,6 +7,23 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
+// Keep device-side preferences and drafts separate for every signed-in account.
+function appStorageKey(key) {
+  if (typeof window === "undefined") return key;
+  const userId = window.localStorage.getItem("bible-active-user-id") || "guest";
+  return `bible-user:${userId}:${key}`;
+}
+function appStorageGet(key) {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(appStorageKey(key));
+}
+function appStorageSet(key, value) {
+  if (typeof window !== "undefined") window.localStorage.setItem(appStorageKey(key), value);
+}
+function appStorageRemove(key) {
+  if (typeof window !== "undefined") window.localStorage.removeItem(appStorageKey(key));
+}
+
 const BIBLE_BOOKS = [["Genesis","genesis",50],["Exodus","exodus",40],["Leviticus","leviticus",27],["Numbers","numbers",36],["Deuteronomy","deuteronomy",34],["Joshua","joshua",24],["Judges","judges",21],["Ruth","ruth",4],["1 Samuel","1-samuel",31],["2 Samuel","2-samuel",24],["1 Kings","1-kings",22],["2 Kings","2-kings",25],["1 Chronicles","1-chronicles",29],["2 Chronicles","2-chronicles",36],["Ezra","ezra",10],["Nehemiah","nehemiah",13],["Esther","esther",10],["Job","job",42],["Psalms","psalms",150],["Proverbs","proverbs",31],["Ecclesiastes","ecclesiastes",12],["Song of Solomon","song-of-solomon",8],["Isaiah","isaiah",66],["Jeremiah","jeremiah",52],["Lamentations","lamentations",5],["Ezekiel","ezekiel",48],["Daniel","daniel",12],["Hosea","hosea",14],["Joel","joel",3],["Amos","amos",9],["Obadiah","obadiah",1],["Jonah","jonah",4],["Micah","micah",7],["Nahum","nahum",3],["Habakkuk","habakkuk",3],["Zephaniah","zephaniah",3],["Haggai","haggai",2],["Zechariah","zechariah",14],["Malachi","malachi",4],["Matthew","matthew",28],["Mark","mark",16],["Luke","luke",24],["John","john",21],["Acts","acts",28],["Romans","romans",16],["1 Corinthians","1-corinthians",16],["2 Corinthians","2-corinthians",13],["Galatians","galatians",6],["Ephesians","ephesians",6],["Philippians","philippians",4],["Colossians","colossians",4],["1 Thessalonians","1-thessalonians",5],["2 Thessalonians","2-thessalonians",3],["1 Timothy","1-timothy",6],["2 Timothy","2-timothy",4],["Titus","titus",3],["Philemon","philemon",1],["Hebrews","hebrews",13],["James","james",5],["1 Peter","1-peter",5],["2 Peter","2-peter",3],["1 John","1-john",5],["2 John","2-john",1],["3 John","3-john",1],["Jude","jude",1],["Revelation","revelation",22]];
 
 const DAILY_SCRIPTURES = [
@@ -574,29 +591,41 @@ export default function Home() {
 
 
   useEffect(() => {
-    const savedPlanner = localStorage.getItem("bible-weekly-planner");
-    if (savedPlanner) { try { setPlannerTasks(JSON.parse(savedPlanner)); } catch { localStorage.removeItem("bible-weekly-planner"); } }
-    const savedResearch = localStorage.getItem("bible-research-notes");
-    if (savedResearch) { try { setResearchNotes(JSON.parse(savedResearch)); } catch { localStorage.removeItem("bible-research-notes"); } }
-    const savedBookmarks = localStorage.getItem("bible-bookmarks");
-    const savedMeetings = localStorage.getItem("bible-meeting-prep");
-    const savedCards = localStorage.getItem("bible-memory-cards");
-    if (savedCards) { try { setMemoryCards(JSON.parse(savedCards)); } catch { localStorage.removeItem("bible-memory-cards"); } }
+    const savedPlanner = appStorageGet("bible-weekly-planner");
+    if (savedPlanner) { try { setPlannerTasks(JSON.parse(savedPlanner)); } catch { appStorageRemove("bible-weekly-planner"); } }
+    const savedResearch = appStorageGet("bible-research-notes");
+    if (savedResearch) { try { setResearchNotes(JSON.parse(savedResearch)); } catch { appStorageRemove("bible-research-notes"); } }
+    const savedBookmarks = appStorageGet("bible-bookmarks");
+    const savedMeetings = appStorageGet("bible-meeting-prep");
+    const savedCards = appStorageGet("bible-memory-cards");
+    if (savedCards) { try { setMemoryCards(JSON.parse(savedCards)); } catch { appStorageRemove("bible-memory-cards"); } }
     else setMemoryCards(STARTER_MEMORY_CARDS);
-    const savedGoals = localStorage.getItem("bible-spiritual-goals");
-    if (savedGoals) { try { setSpiritualGoals(JSON.parse(savedGoals)); } catch { localStorage.removeItem("bible-spiritual-goals"); } }
+    const savedGoals = appStorageGet("bible-spiritual-goals");
+    if (savedGoals) { try { setSpiritualGoals(JSON.parse(savedGoals)); } catch { appStorageRemove("bible-spiritual-goals"); } }
 
-    if (savedBookmarks) { try { setBookmarks(JSON.parse(savedBookmarks)); } catch { localStorage.removeItem("bible-bookmarks"); } }
-    if (savedMeetings) { try { setMeetingRecords(JSON.parse(savedMeetings)); } catch { localStorage.removeItem("bible-meeting-prep"); } }
-    const savedRead = localStorage.getItem("bible-read-chapters");
-    if (savedRead) { try { setReadChapters(JSON.parse(savedRead)); } catch { localStorage.removeItem("bible-read-chapters"); } }
-    const saved = localStorage.getItem("bible-study-entries");
+    if (savedBookmarks) { try { setBookmarks(JSON.parse(savedBookmarks)); } catch { appStorageRemove("bible-bookmarks"); } }
+    if (savedMeetings) { try { setMeetingRecords(JSON.parse(savedMeetings)); } catch { appStorageRemove("bible-meeting-prep"); } }
+    const savedRead = appStorageGet("bible-read-chapters");
+    if (savedRead) { try { setReadChapters(JSON.parse(savedRead)); } catch { appStorageRemove("bible-read-chapters"); } }
+    const saved = appStorageGet("bible-study-entries");
     if (saved) {
-      try { setEntries(JSON.parse(saved)); } catch { localStorage.removeItem("bible-study-entries"); }
+      try { setEntries(JSON.parse(saved)); } catch { appStorageRemove("bible-study-entries"); }
     }
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
+    const activateSession = (nextSession) => {
+      const nextUserId = nextSession?.user?.id || "guest";
+      const currentUserId = window.localStorage.getItem("bible-active-user-id") || "guest";
+      if (currentUserId !== nextUserId) {
+        window.localStorage.setItem("bible-active-user-id", nextUserId);
+        // Reload after changing accounts so no previous account's in-memory data
+        // can flash on screen or be written into the next account's storage.
+        window.location.reload();
+        return;
+      }
+      setSession(nextSession);
+    };
+    supabase.auth.getSession().then(({ data }) => activateSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => activateSession(nextSession));
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -625,7 +654,7 @@ export default function Home() {
         const cloudEntries = (data || []).map(row => ({
           id: row.id, passage: row.passage, date: row.study_date, notes: row.notes || ""
         }));
-        const local = JSON.parse(localStorage.getItem("bible-study-entries") || "[]");
+        const local = JSON.parse(appStorageGet("bible-study-entries") || "[]");
         const cloudIds = new Set(cloudEntries.map(entry => entry.id));
         const pendingLocal = local.filter(entry => !cloudIds.has(entry.id)).map(entry => ({
           ...entry, id: crypto.randomUUID()
@@ -652,12 +681,12 @@ export default function Home() {
           setBookmarks(Array.isArray(journeyData.bookmarks) ? journeyData.bookmarks : []);
           setReadChapters(Array.isArray(journeyData.read_chapters) ? journeyData.read_chapters : []);
           setMeetingRecords(Array.isArray(journeyData.meeting_records) ? journeyData.meeting_records : []);
-          const localCards = JSON.parse(localStorage.getItem("bible-memory-cards") || "[]");
-          const localGoals = JSON.parse(localStorage.getItem("bible-spiritual-goals") || "[]");
+          const localCards = JSON.parse(appStorageGet("bible-memory-cards") || "[]");
+          const localGoals = JSON.parse(appStorageGet("bible-spiritual-goals") || "[]");
           const cloudCards = Array.isArray(journeyData.scripture_memory_cards) ? journeyData.scripture_memory_cards : [];
           const cloudGoals = Array.isArray(journeyData.spiritual_goals) ? journeyData.spiritual_goals : [];
-          const localPlanner = JSON.parse(localStorage.getItem("bible-weekly-planner") || "[]");
-          const localResearch = JSON.parse(localStorage.getItem("bible-research-notes") || "[]");
+          const localPlanner = JSON.parse(appStorageGet("bible-weekly-planner") || "[]");
+          const localResearch = JSON.parse(appStorageGet("bible-research-notes") || "[]");
           const cloudPlanner = Array.isArray(journeyData.planner_tasks) ? journeyData.planner_tasks : [];
           const cloudResearch = Array.isArray(journeyData.research_notes) ? journeyData.research_notes : [];
           const mergeById = (cloudItems, localItems) => {
@@ -672,19 +701,19 @@ export default function Home() {
           setSpiritualGoals(nextGoals);
           setPlannerTasks(nextPlanner);
           setResearchNotes(nextResearch);
-          localStorage.setItem("bible-weekly-planner", JSON.stringify(nextPlanner));
-          localStorage.setItem("bible-research-notes", JSON.stringify(nextResearch));
-          localStorage.setItem("bible-bookmarks", JSON.stringify(journeyData.bookmarks || []));
-          localStorage.setItem("bible-read-chapters", JSON.stringify(journeyData.read_chapters || []));
-          localStorage.setItem("bible-meeting-prep", JSON.stringify(journeyData.meeting_records || []));
-          localStorage.setItem("bible-memory-cards", JSON.stringify(nextCards));
-          localStorage.setItem("bible-spiritual-goals", JSON.stringify(nextGoals));
+          appStorageSet("bible-weekly-planner", JSON.stringify(nextPlanner));
+          appStorageSet("bible-research-notes", JSON.stringify(nextResearch));
+          appStorageSet("bible-bookmarks", JSON.stringify(journeyData.bookmarks || []));
+          appStorageSet("bible-read-chapters", JSON.stringify(journeyData.read_chapters || []));
+          appStorageSet("bible-meeting-prep", JSON.stringify(journeyData.meeting_records || []));
+          appStorageSet("bible-memory-cards", JSON.stringify(nextCards));
+          appStorageSet("bible-spiritual-goals", JSON.stringify(nextGoals));
         }
 
         if (active) {
           cloudEntries.sort((a, b) => b.date.localeCompare(a.date));
           setEntries(cloudEntries);
-          localStorage.setItem("bible-study-entries", JSON.stringify(cloudEntries));
+          appStorageSet("bible-study-entries", JSON.stringify(cloudEntries));
           setCloudReady(true);
           setAuthMessage("Your study history is synced with the cloud." + extraDataMessage);
         }
@@ -708,21 +737,21 @@ export default function Home() {
     };
   }, [session]);
 
-  useEffect(() => { try { setQuizBest(JSON.parse(localStorage.getItem("bible-quiz-best") || "{}")); } catch { setQuizBest({}); } }, []);
+  useEffect(() => { try { setQuizBest(JSON.parse(appStorageGet("bible-quiz-best") || "{}")); } catch { setQuizBest({}); } }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (memoryCards.length) localStorage.setItem("bible-memory-cards", JSON.stringify(memoryCards));
-    localStorage.setItem("bible-spiritual-goals", JSON.stringify(spiritualGoals));
+    if (memoryCards.length) appStorageSet("bible-memory-cards", JSON.stringify(memoryCards));
+    appStorageSet("bible-spiritual-goals", JSON.stringify(spiritualGoals));
   }, [memoryCards, spiritualGoals]);
 
   useEffect(() => {
     if (!session || !supabase || !cloudReady) return;
-    localStorage.setItem("bible-bookmarks", JSON.stringify(bookmarks));
-    localStorage.setItem("bible-read-chapters", JSON.stringify(readChapters));
-    localStorage.setItem("bible-meeting-prep", JSON.stringify(meetingRecords));
-    localStorage.setItem("bible-weekly-planner", JSON.stringify(plannerTasks));
-    localStorage.setItem("bible-research-notes", JSON.stringify(researchNotes));
+    appStorageSet("bible-bookmarks", JSON.stringify(bookmarks));
+    appStorageSet("bible-read-chapters", JSON.stringify(readChapters));
+    appStorageSet("bible-meeting-prep", JSON.stringify(meetingRecords));
+    appStorageSet("bible-weekly-planner", JSON.stringify(plannerTasks));
+    appStorageSet("bible-research-notes", JSON.stringify(researchNotes));
     const saveJourneyData = async () => {
       const { error } = await supabase.from("user_study_data").upsert({
         user_id: session.user.id,
@@ -764,7 +793,7 @@ export default function Home() {
 
   function saveLocal(next) {
     setEntries(next);
-    localStorage.setItem("bible-study-entries", JSON.stringify(next));
+    appStorageSet("bible-study-entries", JSON.stringify(next));
   }
 
   async function signIn(event) {
@@ -863,8 +892,10 @@ export default function Home() {
 
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
-    setSession(null);
-    setCloudReady(false);
+    else {
+      window.localStorage.setItem("bible-active-user-id", "guest");
+      window.location.reload();
+    }
   }
 
   async function addEntry(event) {
@@ -1239,7 +1270,7 @@ export default function Home() {
           const item = {id: crypto.randomUUID(), title: researchTitle.trim(), question: researchQuestion.trim(), references: researchReferences.trim(), findings: researchFindings.trim(), conclusion: researchConclusion.trim(), date: new Date().toISOString().slice(0,10)};
           const next = [item, ...researchNotes];
           setResearchNotes(next);
-          localStorage.setItem("bible-research-notes", JSON.stringify(next));
+          appStorageSet("bible-research-notes", JSON.stringify(next));
           const summary = ["Research question: " + item.question, "Bible references: " + (item.references || "Not added"), "Findings: " + (item.findings || "Not added"), "Conclusion: " + (item.conclusion || "Not added")].join("\\n\\n");
           const journalEntry = {id:item.id, passage:"Research: " + item.title, date:item.date, notes:summary};
           saveLocal([journalEntry, ...entries]);
@@ -1262,7 +1293,7 @@ export default function Home() {
           {researchNotes.filter(item=>[item.title,item.question,item.references,item.findings,item.conclusion].join(" ").toLowerCase().includes(researchSearch.toLowerCase())).length === 0
             ? <p className="empty">{researchNotes.length ? "No research notes match that search." : "Your research collection is empty. Save your first question above."}</p>
             : researchNotes.filter(item=>[item.title,item.question,item.references,item.findings,item.conclusion].join(" ").toLowerCase().includes(researchSearch.toLowerCase())).map(item=><article className="research-item" key={item.id}>
-                <div className="research-item-head"><div><small>{item.date}</small><h4>{item.title}</h4></div><button type="button" className="secondary" onClick={()=>{const next=researchNotes.filter(note=>note.id!==item.id);setResearchNotes(next);localStorage.setItem("bible-research-notes",JSON.stringify(next));}}>Delete</button></div>
+                <div className="research-item-head"><div><small>{item.date}</small><h4>{item.title}</h4></div><button type="button" className="secondary" onClick={()=>{const next=researchNotes.filter(note=>note.id!==item.id);setResearchNotes(next);appStorageSet("bible-research-notes",JSON.stringify(next));}}>Delete</button></div>
                 <p><strong>Question</strong>{item.question}</p>
                 {item.references && <p><strong>Bible references</strong>{item.references}</p>}
                 {item.findings && <p><strong>Findings</strong>{item.findings}</p>}
@@ -1277,7 +1308,7 @@ export default function Home() {
         <p className="eyebrow">MAKE A LITTLE SPACE EACH DAY</p>
         <h2>Weekly study planner</h2>
         <p className="muted">Choose what you want to study, set a day for it, and tick it off when you finish.</p>
-        <form className="planner-add" onSubmit={event=>{event.preventDefault();if(!plannerTaskText.trim())return;const next=[{id:crypto.randomUUID(),title:plannerTaskText.trim(),date:plannerTaskDate,done:false},...plannerTasks];setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));setPlannerTaskText("");}}>
+        <form className="planner-add" onSubmit={event=>{event.preventDefault();if(!plannerTaskText.trim())return;const next=[{id:crypto.randomUUID(),title:plannerTaskText.trim(),date:plannerTaskDate,done:false},...plannerTasks];setPlannerTasks(next);appStorageSet("bible-weekly-planner",JSON.stringify(next));setPlannerTaskText("");}}>
           <label>Study activity<input value={plannerTaskText} onChange={event=>setPlannerTaskText(event.target.value)} placeholder="e.g. Prepare Watchtower study" required /></label>
           <label>Plan for<input type="date" value={plannerTaskDate} onChange={event=>setPlannerTaskDate(event.target.value)} required /></label>
           <button type="submit">Add to my week</button>
@@ -1289,7 +1320,7 @@ export default function Home() {
         </div>
         <div className="planner-progress"><span style={{width:(plannerTasks.length ? plannerTasks.filter(task=>task.done).length/plannerTasks.length*100 : 0)+"%"}} /></div>
         <div className="planner-week">
-          {Array.from({length:7},(_,index)=>{const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);const day=new Date(monday);day.setDate(monday.getDate()+index);const key=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");const tasks=plannerTasks.filter(task=>task.date===key);return <section className="planner-day" key={key}><div className="planner-day-head"><div><small>{day.toLocaleDateString(undefined,{weekday:"long"})}</small><strong>{day.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</strong></div><span>{tasks.filter(task=>task.done).length}/{tasks.length}</span></div>{tasks.length===0?<p className="planner-empty">Nothing planned yet</p>:tasks.map(task=><div className={"planner-task"+(task.done?" completed":"")} key={task.id}><label><input type="checkbox" checked={task.done} onChange={event=>{const next=plannerTasks.map(item=>item.id===task.id?{...item,done:event.target.checked}:item);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}/><span>{task.title}</span></label><button type="button" className="secondary" aria-label={"Delete "+task.title} onClick={()=>{const next=plannerTasks.filter(item=>item.id!==task.id);setPlannerTasks(next);localStorage.setItem("bible-weekly-planner",JSON.stringify(next));}}>×</button></div>)}</section>;})}
+          {Array.from({length:7},(_,index)=>{const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));monday.setHours(0,0,0,0);const day=new Date(monday);day.setDate(monday.getDate()+index);const key=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");const tasks=plannerTasks.filter(task=>task.date===key);return <section className="planner-day" key={key}><div className="planner-day-head"><div><small>{day.toLocaleDateString(undefined,{weekday:"long"})}</small><strong>{day.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</strong></div><span>{tasks.filter(task=>task.done).length}/{tasks.length}</span></div>{tasks.length===0?<p className="planner-empty">Nothing planned yet</p>:tasks.map(task=><div className={"planner-task"+(task.done?" completed":"")} key={task.id}><label><input type="checkbox" checked={task.done} onChange={event=>{const next=plannerTasks.map(item=>item.id===task.id?{...item,done:event.target.checked}:item);setPlannerTasks(next);appStorageSet("bible-weekly-planner",JSON.stringify(next));}}/><span>{task.title}</span></label><button type="button" className="secondary" aria-label={"Delete "+task.title} onClick={()=>{const next=plannerTasks.filter(item=>item.id!==task.id);setPlannerTasks(next);appStorageSet("bible-weekly-planner",JSON.stringify(next));}}>×</button></div>)}</section>;})}
         </div>
         <p className="bible-footnote">Your planner is saved on this device and backed up to your account whenever cloud sync is active. Tasks scheduled outside the current week remain saved and will appear when their week comes around.</p>
       </section>
@@ -1542,7 +1573,7 @@ export default function Home() {
           <div className="quiz-track"><i style={{width:((quizIndex+1)/5*100)+"%"}}/></div>
           <h3>{q.q}</h3>
           <div className="quiz-options">{q.a.map((option,index)=><button type="button" key={option} disabled={quizChoice!==null} className={quizChoice===null?"quiz-option":index===q.correct?"quiz-option correct":quizChoice===index?"quiz-option incorrect":"quiz-option"} onClick={()=>{setQuizChoice(index);if(index===q.correct)setQuizScore(v=>v+1);}}><span>{String.fromCharCode(65+index)}</span>{option}{quizChoice!==null&&index===q.correct?<b>✓</b>:null}</button>)}</div>
-          {quizChoice!==null&&<div className="quiz-feedback"><strong>{quizChoice===q.correct?"Correct!":"Not quite. Keep learning!"}</strong><p>{q.why}</p><button type="button" onClick={()=>{if(quizIndex===4){const finalScore=quizScore;setQuizFinished(true);setQuizBest(prev=>{const next={...prev,[quizLevel]:Math.max(prev[quizLevel]||0,finalScore)};localStorage.setItem("bible-quiz-best",JSON.stringify(next));return next;});}else{setQuizIndex(v=>v+1);setQuizChoice(null);}}}>{quizIndex===4?"See my result":"Next question →"}</button></div>}
+          {quizChoice!==null&&<div className="quiz-feedback"><strong>{quizChoice===q.correct?"Correct!":"Not quite. Keep learning!"}</strong><p>{q.why}</p><button type="button" onClick={()=>{if(quizIndex===4){const finalScore=quizScore;setQuizFinished(true);setQuizBest(prev=>{const next={...prev,[quizLevel]:Math.max(prev[quizLevel]||0,finalScore)};appStorageSet("bible-quiz-best",JSON.stringify(next));return next;});}else{setQuizIndex(v=>v+1);setQuizChoice(null);}}}>{quizIndex===4?"See my result":"Next question →"}</button></div>}
         </div>})()}
       </section>
 
@@ -1571,28 +1602,28 @@ export default function Home() {
           <label>Chapter<select value={selectedChapter} onChange={e=>setSelectedChapter(e.target.value)}>{Array.from({length:BIBLE_BOOKS.find(b=>b[0]===selectedBook)[2]},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
         </div>
         <a className="bible-open" href={`https://www.jw.org/en/library/bible/study-bible/books/${BIBLE_BOOKS.find(b=>b[0]===selectedBook)[1]}/${selectedChapter}/`} target="_blank" rel="noreferrer">Read {selectedBook} {selectedChapter} on JW.ORG ↗</a>
-        <div className="reading-progress"><div><strong>Reading progress</strong><span>{readChapters.length} chapters marked read</span></div><button type="button" className="secondary" onClick={()=>{const key=selectedBook+" "+selectedChapter;const next=readChapters.includes(key)?readChapters.filter(x=>x!==key):[...readChapters,key];setReadChapters(next);localStorage.setItem("bible-read-chapters",JSON.stringify(next));}}>{readChapters.includes(selectedBook+" "+selectedChapter)?"✓ Read":"Mark chapter read"}</button></div>
+        <div className="reading-progress"><div><strong>Reading progress</strong><span>{readChapters.length} chapters marked read</span></div><button type="button" className="secondary" onClick={()=>{const key=selectedBook+" "+selectedChapter;const next=readChapters.includes(key)?readChapters.filter(x=>x!==key):[...readChapters,key];setReadChapters(next);appStorageSet("bible-read-chapters",JSON.stringify(next));}}>{readChapters.includes(selectedBook+" "+selectedChapter)?"✓ Read":"Mark chapter read"}</button></div>
       </section>
       <section className="panel">
         <p className="eyebrow">SAVE A SCRIPTURE</p><h2>My bookmarks</h2>
-        <form className="study-form" onSubmit={e=>{e.preventDefault();const item={id:crypto.randomUUID(),reference:selectedBook+" "+selectedChapter,note:bookmarkNote.trim()};const next=[item,...bookmarks];setBookmarks(next);localStorage.setItem("bible-bookmarks",JSON.stringify(next));setBookmarkNote("");}}>
+        <form className="study-form" onSubmit={e=>{e.preventDefault();const item={id:crypto.randomUUID(),reference:selectedBook+" "+selectedChapter,note:bookmarkNote.trim()};const next=[item,...bookmarks];setBookmarks(next);appStorageSet("bible-bookmarks",JSON.stringify(next));setBookmarkNote("");}}>
           <p className="muted">Save the selected chapter with a personal reminder.</p>
           <label>Bookmark note<input value={bookmarkNote} onChange={e=>setBookmarkNote(e.target.value)} placeholder="Why is this scripture important to you?" /></label>
           <button type="submit">Bookmark {selectedBook} {selectedChapter}</button>
         </form>
-        {bookmarks.length? <div className="saved-list">{bookmarks.map(item=><article className="saved-item" key={item.id}><div><strong>{item.reference}</strong>{item.note&&<p>{item.note}</p>}</div><button className="delete" onClick={()=>{const next=bookmarks.filter(x=>x.id!==item.id);setBookmarks(next);localStorage.setItem("bible-bookmarks",JSON.stringify(next));}}>Remove</button></article>)}</div>:<p className="muted empty-small">Your saved scriptures will appear here.</p>}
+        {bookmarks.length? <div className="saved-list">{bookmarks.map(item=><article className="saved-item" key={item.id}><div><strong>{item.reference}</strong>{item.note&&<p>{item.note}</p>}</div><button className="delete" onClick={()=>{const next=bookmarks.filter(x=>x.id!==item.id);setBookmarks(next);appStorageSet("bible-bookmarks",JSON.stringify(next));}}>Remove</button></article>)}</div>:<p className="muted empty-small">Your saved scriptures will appear here.</p>}
         <p className="bible-footnote">Bookmarks are currently saved on this device.</p>
       </section>
       <section className="panel">
         <p className="eyebrow">MEETING PREPARATION</p><h2>Watchtower & meeting notes</h2>
-        <form className="study-form" onSubmit={e=>{e.preventDefault();if(!meetingTitle.trim())return;const item={id:crypto.randomUUID(),date:meetingDate,title:meetingTitle.trim(),scripture:meetingScripture.trim(),notes:meetingNotes.trim()};const next=[item,...meetingRecords];setMeetingRecords(next);localStorage.setItem("bible-meeting-prep",JSON.stringify(next));setMeetingTitle("");setMeetingScripture("");setMeetingNotes("");}}>
+        <form className="study-form" onSubmit={e=>{e.preventDefault();if(!meetingTitle.trim())return;const item={id:crypto.randomUUID(),date:meetingDate,title:meetingTitle.trim(),scripture:meetingScripture.trim(),notes:meetingNotes.trim()};const next=[item,...meetingRecords];setMeetingRecords(next);appStorageSet("bible-meeting-prep",JSON.stringify(next));setMeetingTitle("");setMeetingScripture("");setMeetingNotes("");}}>
           <label>Meeting / study date<input type="date" value={meetingDate} onChange={e=>setMeetingDate(e.target.value)} required /></label>
           <label>Study article or meeting topic<input value={meetingTitle} onChange={e=>setMeetingTitle(e.target.value)} placeholder="e.g. Watchtower Study, paragraph 5" required /></label>
           <label>Key scripture<input value={meetingScripture} onChange={e=>setMeetingScripture(e.target.value)} placeholder="e.g. Psalm 37:10, 11" /></label>
           <label>My answer and notes<textarea rows={4} value={meetingNotes} onChange={e=>setMeetingNotes(e.target.value)} placeholder="Write your answer, lesson, or comment..." /></label>
           <button type="submit">Save meeting preparation</button>
         </form>
-        {meetingRecords.length>0&&<div className="saved-list">{meetingRecords.map(item=><article className="saved-item" key={item.id}><div><small>{item.date}</small><strong>{item.title}</strong>{item.scripture&&<p>{item.scripture}</p>}{item.notes&&<p>{item.notes}</p>}</div><button className="delete" onClick={()=>{const next=meetingRecords.filter(x=>x.id!==item.id);setMeetingRecords(next);localStorage.setItem("bible-meeting-prep",JSON.stringify(next));}}>Remove</button></article>)}</div>}
+        {meetingRecords.length>0&&<div className="saved-list">{meetingRecords.map(item=><article className="saved-item" key={item.id}><div><small>{item.date}</small><strong>{item.title}</strong>{item.scripture&&<p>{item.scripture}</p>}{item.notes&&<p>{item.notes}</p>}</div><button className="delete" onClick={()=>{const next=meetingRecords.filter(x=>x.id!==item.id);setMeetingRecords(next);appStorageSet("bible-meeting-prep",JSON.stringify(next));}}>Remove</button></article>)}</div>}
         <p className="bible-footnote">Meeting preparation notes are currently saved on this device.</p>
       </section>
 
