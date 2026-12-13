@@ -111,7 +111,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authMessage, setAuthMessage] = useState("");
-  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(() => typeof window !== "undefined" && (new URLSearchParams(window.location.search).get("recovery") === "1" || window.location.hash.includes("type=recovery")));
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [entries, setEntries] = useState([]);
@@ -628,7 +628,8 @@ export default function Home() {
       if (isRecovery && nextSession?.user?.id) window.localStorage.setItem("bible-active-user-id", nextUserId);
       setSession(nextSession);
     };
-    supabase.auth.getSession().then(({ data }) => activateSession(data.session));
+    const isRecoveryRedirect = new URLSearchParams(window.location.search).get("recovery") === "1" || window.location.hash.includes("type=recovery");
+    supabase.auth.getSession().then(({ data }) => activateSession(data.session, isRecoveryRedirect));
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
       activateSession(nextSession, event === "PASSWORD_RECOVERY");
@@ -828,6 +829,12 @@ export default function Home() {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) return setAuthMessage("Password update failed: " + error.message);
     setPassword(""); setNewPassword(""); setConfirmNewPassword(""); setRecoveryMode(false);
+    if (typeof window !== "undefined") {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("recovery");
+      cleanUrl.hash = "";
+      window.history.replaceState({}, "", cleanUrl.toString());
+    }
     setAuthMessage("Your password has been updated. You can now use it the next time you sign in.");
   }
 
