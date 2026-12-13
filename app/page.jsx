@@ -111,6 +111,9 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authMessage, setAuthMessage] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [entries, setEntries] = useState([]);
   const [passage, setPassage] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -612,20 +615,24 @@ export default function Home() {
       try { setEntries(JSON.parse(saved)); } catch { appStorageRemove("bible-study-entries"); }
     }
     if (!supabase) return;
-    const activateSession = (nextSession) => {
+    const activateSession = (nextSession, isRecovery = false) => {
       const nextUserId = nextSession?.user?.id || "guest";
       const currentUserId = window.localStorage.getItem("bible-active-user-id") || "guest";
-      if (currentUserId !== nextUserId) {
+      if (currentUserId !== nextUserId && !isRecovery) {
         window.localStorage.setItem("bible-active-user-id", nextUserId);
         // Reload after changing accounts so no previous account's in-memory data
         // can flash on screen or be written into the next account's storage.
         window.location.reload();
         return;
       }
+      if (isRecovery && nextSession?.user?.id) window.localStorage.setItem("bible-active-user-id", nextUserId);
       setSession(nextSession);
     };
     supabase.auth.getSession().then(({ data }) => activateSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => activateSession(nextSession));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
+      activateSession(nextSession, event === "PASSWORD_RECOVERY");
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -801,6 +808,27 @@ export default function Home() {
     if (!supabase) return setAuthMessage("Sign-in is not configured. Check the Supabase environment variables in Vercel.");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setAuthMessage(error ? error.message : "Signed in successfully.");
+  }
+
+  async function requestPasswordReset(event) {
+    event.preventDefault();
+    if (!supabase) return setAuthMessage("Password recovery is not configured. Please try again later.");
+    if (!email.trim()) return setAuthMessage("Enter your account email address first.");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + "/?recovery=1"
+    });
+    setAuthMessage(error ? "We could not send the reset email: " + error.message : "If an account uses that email, a password reset link is on its way. Check your inbox and spam folder.");
+  }
+
+  async function saveNewPassword(event) {
+    event.preventDefault();
+    if (!supabase) return setAuthMessage("Password recovery is not configured.");
+    if (newPassword.length < 8) return setAuthMessage("Choose a password with at least 8 characters.");
+    if (newPassword !== confirmNewPassword) return setAuthMessage("The passwords do not match.");
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return setAuthMessage("Password update failed: " + error.message);
+    setPassword(""); setNewPassword(""); setConfirmNewPassword(""); setRecoveryMode(false);
+    setAuthMessage("Your password has been updated. You can now use it the next time you sign in.");
   }
 
   async function signUp() {
@@ -1351,11 +1379,20 @@ export default function Home() {
           <div><p className="eyebrow">YOUR ACCOUNT</p><h2>{session ? "Welcome back" : "Sign in or create an account"}</h2></div>
           {session && <button className="quiet" onClick={signOut}>Sign out</button>}
         </div>
-        {session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Connecting to cloud storage…" : cloudReady ? "✓ Your study history is synced with your account" : "Cloud sync needs attention."}</p>{authMessage && <p className="notice sync-message" role="status">{authMessage}</p>}</> : (
+        {recoveryMode ? (
+          <form onSubmit={saveNewPassword} className="auth-form">
+            <p className="muted">Choose a new password for your Bible Journey account.</p>
+            <label>New password<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>
+            <label>Confirm new password<input type="password" value={confirmNewPassword} onChange={e=>setConfirmNewPassword(e.target.value)} placeholder="Enter the new password again" minLength={8} required /></label>
+            <button type="submit">Save new password</button>
+            {authMessage && <p className="notice" role="status">{authMessage}</p>}
+          </form>
+        ) : session ? <><p className="muted">Signed in as {session.user.email}</p><p className="sync-status">{loadingEntries ? "Connecting to cloud storage…" : cloudReady ? "✓ Your study history is synced with your account" : "Cloud sync needs attention."}</p>{authMessage && <p className="notice sync-message" role="status">{authMessage}</p>}</> : (
           <form onSubmit={signIn} className="auth-form">
             <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required /></label>
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} /></label>
             <div className="actions"><button type="submit">Sign in</button><button type="button" className="secondary" onClick={signUp}>Create account</button></div>
+            <button type="button" className="quiet" onClick={requestPasswordReset}>Forgot password?</button>
             {authMessage && <p className="notice">{authMessage}</p>}
           </form>
         )}
